@@ -1,0 +1,57 @@
+# VCS
+.git
+.gitignore
+.github
+
+# Python environments & caches
+.venv
+venv
+__pycache__
+*.py[cod]
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.coverage
+coverage
+htmlcov
+*.lcov
+
+# Build / packaging / dev-only sources
+build
+dist
+*.egg-info
+gui/source
+helpers
+tools
+*.so
+*.pyd
+
+# Dev tooling, docs, project meta (not needed at runtime). pyproject.toml,
+# pdm.lock, setup.py and README.md stay: the image installs the project from them.
+docs
+pics
+tests
+*.md
+!README.md
+Taskfile*.yml
+poetry.lock
+uv.lock
+.cursor
+.cursorrules
+CLAUDE.md
+.claude
+.vscode
+.zed
+
+# OS junk & local outputs
+.DS_Store
+*.log
+detected_events.json
+detected_events.csv
+flattened_events_*.json
+fields.json
+tmp-*
+zircolite.tar
+zircolite-package-*
+tmp-zircolite-package-*
+*.evtx

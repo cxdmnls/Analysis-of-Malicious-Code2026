@@ -1,0 +1,12 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+python-dotenv==1.2.4
+yara-python==4.5.4
+pefile==2024.8.26
+python-evtx==0.8.1
+pysigma==2.2.0
+pysigma-backend-sqlite==2.3.0
+PyYAML==6.0.4
+google-re2==1.1.20251105
+httpx==0.29.0

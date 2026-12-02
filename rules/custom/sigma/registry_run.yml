@@ -1,0 +1,13 @@
+title: Course Registry Run Key Change
+id: 9ffce31d-e2df-4bd9-88a0-7530af534e24
+status: experimental
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  run:
+    TargetObject|contains: '\CurrentVersion\Run\'
+  condition: run
+tags:
+  - attack.t1547.001
+level: medium

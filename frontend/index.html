@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>静动态融合检测</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.55 "Geist", "Microsoft YaHei", sans-serif; background: #101824; color: #e8f0f7; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    header { border-bottom: 1px solid #2d4055; padding: 1.5rem max(1rem, calc((100vw - 72rem) / 2)); }
+    h1, h2 { margin: 0 0 .8rem; line-height: 1.25; }
+    h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+    h2 { font-size: 1.25rem; }
+    main { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 1.25rem; max-width: 74rem; margin: auto; padding: 1.5rem 1rem; align-items: start; }
+    section { background: #172436; border: 1px solid #354a62; border-radius: 12px; padding: 1.25rem; min-width: 0; }
+    section + section { margin-top: 1rem; }
+    form, label { display: grid; gap: .5rem; }
+    form { gap: .85rem; }
+    input, select, textarea, button { font: inherit; max-width: 100%; }
+    input:not([type="checkbox"]), select, textarea { background: #101824; border: 1px solid #4d657f; border-radius: 6px; padding: .5rem; color: inherit; }
+    textarea { min-height: 8rem; }
+    button { cursor: pointer; color: #0b2220; background: #87ead7; border: 1px solid #87ead7; border-radius: 6px; padding: .45rem .8rem; }
+    button:disabled { opacity: .65; cursor: wait; }
+    button.task { background: #21344c; color: inherit; border-color: #4d657f; width: 100%; text-align: left; }
+    button[aria-current="true"] { border-color: #87ead7; }
+    fieldset { border: 1px solid #4d657f; border-radius: 6px; display: flex; gap: 1rem; }
+    fieldset label { display: inline-flex; align-items: center; gap: .25rem; }
+    :focus-visible { outline: 2px solid #ffdb91; outline-offset: 2px; }
+    summary { cursor: pointer; overflow-wrap: anywhere; }
+    details { margin: .75rem 0; }
+    ul { list-style: none; display: grid; gap: .4rem; padding: 0; }
+    a { color: #87ead7; }
+    progress { width: 100%; accent-color: #87ead7; }
+    pre { overflow: auto; background: #101824; padding: 1rem; max-height: 28rem; border-radius: 6px; }
+    .muted { color: #b5c5d7; }
+    .error { color: #ffb2a3; }
+    #downloads { display: flex; gap: 1rem; flex-wrap: wrap; }
+    @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header><h1>静动态融合检测</h1></header>
+  <main>
+    <div>
+      <section aria-labelledby="create-title">
+        <h2 id="create-title">新建任务</h2>
+        <form id="task-form">
+          <label>输入方式
+            <select id="mode">
+              <option value="upload">上传文件或日志</option>
+              <option value="batch">JSON 样本清单</option>
+              <option value="directory">扫描本地目录</option>
+            </select>
+          </label>
+          <div id="upload-fields">
+            <label>静态样本 <input name="file" type="file"></label>
+            <label>行为日志 <input name="log" type="file" accept=".evtx,.json,.jsonl"></label>
+          </div>
+          <div id="batch-fields" hidden>
+            <label>样本清单 <textarea name="manifest" placeholder='{"items":[{"sample_id":"case-01","file":"example.bin","label":"benign"}]}'></textarea></label>
+          </div>
+          <div id="directory-fields" hidden>
+            <label>相对目录 <input name="directory" value="."></label>
+            <label>输入类型 <select name="kind"><option value="file">样本</option><option value="log">日志</option></select></label>
+          </div>
+          <label id="label-field">真实标签
+            <select name="label">
+              <option value="">无标签</option><option value="malicious">恶意</option><option value="benign">良性</option>
+            </select>
+          </label>
+          <fieldset><legend>规则来源</legend>
+            <label><input type="checkbox" name="groups" value="custom" checked> 自编</label>
+            <label><input type="checkbox" name="groups" value="public"> 公开</label>
+          </fieldset>
+          <button type="submit">提交扫描</button>
+          <div id="notice" class="error" role="alert"></div>
+        </form>
+      </section>
+      <section><h2>最近任务</h2><ul id="history"></ul><p id="empty-history" class="muted">暂无任务</p></section>
+    </div>
+    <section aria-labelledby="result-title">
+      <h2 id="result-title">任务结果</h2>
+      <p id="progress-text" class="muted" role="status">提交任务或选择一条历史记录</p>
+      <progress id="progress" aria-label="任务进度" hidden></progress>
+      <div id="downloads"></div>
+      <div id="results"></div>
+    </section>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const form = byId("task-form");
+    const modes = ["upload", "batch", "directory"];
+    const stateNames = {queued: "排队中", running: "扫描中", completed: "已完成", failed: "失败", interrupted: "已中断"};
+    const terminal = new Set(["completed", "failed", "interrupted"]);
+    let active = null;
+    let timer;
+    let rendered = "";
+
+    async function api(path, options) {
+      const response = await fetch(path, options);
+      const data = await response.json();
+      if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+      return data;
+    }
+
+    function detail(title, data) {
+      const row = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = title;
+      const content = document.createElement("pre");
+      content.textContent = JSON.stringify(data, null, 2);
+      row.append(summary, content);
+      return row;
+    }
+
+    async function refreshHistory() {
+      const tasks = await api("/api/tasks");
+      const list = byId("history");
+      const focus = document.activeElement?.dataset.task;
+      const entries = tasks.map(task => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "task";
+        button.dataset.task = task.id;
+        button.textContent = `${task.id.slice(0, 8)} · ${stateNames[task.state]} · ${task.completed}/${task.total}`;
+        button.setAttribute("aria-current", String(task.id === active));
+        button.addEventListener("click", () => selectTask(task.id));
+        item.append(button);
+        return item;
+      });
+      list.replaceChildren(...entries);
+      if (focus) list.querySelector(`[data-task="${focus}"]`)?.focus();
+      byId("empty-history").hidden = tasks.length > 0;
+    }
+
+    async function selectTask(id) {
+      clearTimeout(timer);
+      active = id;
+      try {
+        const task = await api(`/api/tasks/${id}`);
+        if (active !== id) return;
+        const status = `${stateNames[task.state]} · ${task.completed} / ${task.total}${task.error ? " · " + task.error : ""}`;
+        if (byId("progress-text").textContent !== status) byId("progress-text").textContent = status;
+        const progress = byId("progress");
+        progress.hidden = false;
+        progress.max = task.total;
+        progress.value = task.completed;
+        const key = `${id}:${task.state}:${task.completed}`;
+        if (rendered !== key) {
+          const downloads = byId("downloads");
+          const results = byId("results");
+          downloads.replaceChildren();
+          results.replaceChildren();
+          if (task.metrics) {
+            for (const format of ["json", "csv"]) {
+              const link = document.createElement("a");
+              link.href = `/api/tasks/${id}/report?format=${format}`;
+              link.textContent = `下载 ${format.toUpperCase()} 报告`;
+              downloads.append(link);
+            }
+            results.append(detail("评测指标", task.metrics));
+          }
+          if (task.rules) results.append(detail("规则加载记录", task.rules));
+          for (const row of task.results) {
+            const outcome = row.partial ? (row.detected ? "部分完成 · 有命中" : "部分完成 · 无法判定")
+                                        : (row.detected ? "有命中" : "无命中");
+            results.append(detail(`${row.sample_id} · ${outcome}`, row));
+          }
+          rendered = key;
+        }
+        await refreshHistory();
+        if (active === id && !terminal.has(task.state)) timer = setTimeout(() => selectTask(id), 900);
+      } catch (error) {
+        if (active === id) byId("notice").textContent = error.message;
+      }
+    }
+
+    byId("mode").addEventListener("change", event => {
+      for (const mode of modes) byId(mode + "-fields").hidden = mode !== event.target.value;
+      byId("label-field").hidden = event.target.value === "batch";
+    });
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = form.querySelector("button");
+      const notice = byId("notice");
+      const mode = byId("mode").value;
+      button.disabled = true;
+      notice.textContent = "";
+      try {
+        const fields = new FormData(form);
+        const groups = fields.getAll("groups");
+        const label = fields.get("label") || null;
+        if (!groups.length) throw new Error("请选择规则来源");
+        const options = {method: "POST"};
+        if (mode === "upload") {
+          const body = new FormData();
+          for (const name of ["file", "log"]) if (fields.get(name).name) body.append(name, fields.get(name));
+          if (!body.has("file") && !body.has("log")) throw new Error("请选择样本或日志");
+          for (const group of groups) body.append("groups", group);
+          if (label) body.append("label", label);
+          options.body = body;
+        } else {
+          const payload = mode === "batch" ? JSON.parse(fields.get("manifest"))
+                          : {directory: fields.get("directory"), kind: fields.get("kind"), label};
+          options.headers = {"Content-Type": "application/json"};
+          options.body = JSON.stringify({...payload, groups});
+        }
+        const task = await api("/api/tasks/" + mode, options);
+        await selectTask(task.id);
+      } catch (error) {
+        notice.textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
+    refreshHistory().catch(error => { byId("notice").textContent = error.message; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+title: Course Encoded PowerShell Command
+id: 60931c0a-1f19-4747-8804-4a9e7096f818
+status: experimental
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  image:
+    Image|endswith: '\powershell.exe'
+  options:
+    CommandLine|contains: ' -EncodedCommand '
+  condition: image and options
+tags:
+  - attack.t1059.001
+level: medium

@@ -1,0 +1,112 @@
+version: '3'
+
+vars:
+  DOCKER: docker
+  DOCKER_BUILD_FLAGS: ''
+  DOCKER_REGISTRY: docker.io
+  DOCKER_REPO: wagga40/zircolite
+  PLATFORMS: linux/amd64,linux/arm64
+
+tasks:
+  default:
+    deps: [clean]
+
+  get-version:
+    desc: Get the version from zircolite/__init__.py
+    cmds:
+      - 'echo "Version: {{.VERSION}}"'
+    vars:
+      VERSION:
+        sh: |
+          cat zircolite/__init__.py | grep "^__version__ = " | cut -d'"' -f2
+
+  docker-build:
+    desc: Build the Docker image
+    preconditions:
+      - sh: command -v {{.DOCKER}}
+        msg: "Docker (https://docs.docker.com/install/) is required. Please install it first"
+    cmds:
+      - '{{.DOCKER}} image build --rm --tag {{.DOCKER_REPO}}:dev {{.DOCKER_BUILD_FLAGS}} .'
+
+  docker-build-multi-arch:
+    desc: Build the Docker image for multiple architectures
+    cmds:
+      - '{{.DOCKER}} image build --rm --tag {{.DOCKER_REPO}}:{{.VERSION}} --platform {{.PLATFORMS}} {{.DOCKER_BUILD_FLAGS}} .'
+      - '{{.DOCKER}} image build --rm --tag {{.DOCKER_REPO}}:latest --platform {{.PLATFORMS}} {{.DOCKER_BUILD_FLAGS}} .'
+    vars:
+      VERSION:
+        sh: |
+          cat zircolite/__init__.py | grep "^__version__ = " | cut -d'"' -f2
+
+  docker-push:
+    desc: Push the Docker image to docker hub
+    deps: [docker-build-multi-arch]
+    cmds:
+      - '{{.DOCKER}} image push {{.DOCKER_REGISTRY}}/{{.DOCKER_REPO}}:{{.VERSION}}'
+      - '{{.DOCKER}} image push {{.DOCKER_REGISTRY}}/{{.DOCKER_REPO}}:latest'
+    vars:
+      VERSION:
+        sh: |
+          cat zircolite/__init__.py | grep "^__version__ = " | cut -d'"' -f2
+
+  binary-build:
+    desc: Build the standalone binary with PyInstaller and run the binary tests against it
+    preconditions:
+      - sh: command -v pdm
+        msg: "PDM (https://pdm-project.org/) is required. Please install it first, then run pdm install"
+    env:
+      # The spec refuses a missing or stale flattening kernel instead of
+      # quietly shipping a binary that flattens in Python.
+      ZIRCOLITE_REQUIRE_NATIVE: '1'
+      ZIRCOLITE_BINARY: '{{.BINARY}}'
+    cmds:
+      - pdm run pyinstaller --noconfirm Zircolite.spec
+      - pdm run python -m pytest tests/test_frozen_binary.py tests/test_e2e_regression.py
+    vars:
+      BINARY: '{{.ROOT_DIR}}/dist/Zircolite/Zircolite{{exeExt}}'
+
+  clean:
+    desc: Remove all default artifacts
+    cmds:
+      - rm -f detected_events.json
+      - rm -f detected_events.csv
+      - rm -f flattened_events_*.json
+      - rm -rf ./tmp-*
+      - rm -f zircolite.log
+      - rm -f fields.json
+      - rm -f zircolite.tar
+      - rm -rf zircolite-package-* tmp-zircolite-package-*
+      - rm -f zircolite-package-*.zip
+      - rm -f timeline.csv
+
+  gui-build:
+    desc: Build the Zircolite Viewer from gui/source into gui/viewer (commit the result)
+    dir: gui/source
+    cmds:
+      - npm ci
+      - npm run check
+      - npm test
+      - npm run build
+
+  save:
+    desc: Save the Docker image to an archive
+    cmds:
+      - |
+        if ! command -v docker &> /dev/null; then
+          echo "Docker (https://docs.docker.com/install/) is required. Please install it first"
+          exit 1
+        fi
+      - '{{.DOCKER}} image save --output zircolite.tar {{.DOCKER_REPO}}:{{.VERSION}}'
+    vars:
+      VERSION:
+        sh: |
+          cat zircolite/__init__.py | grep "^__version__ = " | cut -d'"' -f2
+
+  update-rules:
+    desc: Update rules/ from the Zircolite-Rules-v2 repository, as -U does
+    prompt: "This task will overwrite the existing rulesets. Are you sure you want to continue?"
+    cmds:
+      # -U checks every file against the release manifest and installs the
+      # manifest too, which tools/package-release.py credits each ruleset from.
+      - pdm run python zircolite.py -U
+

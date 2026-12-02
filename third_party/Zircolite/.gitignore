@@ -1,0 +1,120 @@
+# General
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Icon must end with two \r
+Icon
+
+# Thumbnails
+._*
+
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Directories potentially created on remote AFP share
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+TODO
+detected_events.json
+zircolite-package-*.zip
+# Zircolite Viewer packages; never commit event data.
+zircolite-package-*
+tmp-zircolite-package-*
+timeline.csv
+tmp-zircolite-timeline-*
+results
+tmp
+*.log
+*.evtx
+*.evtx_data
+*.tar
+*.tar.sha256
+.pdm-python
+*.7z
+*.dmg
+*.gz
+!gui/viewer/duckdb-eh.wasm.gz
+*.iso
+*.jar
+*.rar
+
+# pycache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyw
+*.pyz
+*.pyzw
+
+# Python virtual environments & cache
+.venv/
+venv/
+.env
+# pdm.lock and pyproject.toml are tracked: without them
+# `pdm install`, `poetry install` and `uv sync` all fail on a fresh clone.
+# pdm.lock is the lock CI and the Docker image install from; the others are local.
+poetry.lock
+uv.lock
+Makefile*
+build/
+*.egg-info/
+zircolite/_flatten_native*.so
+zircolite/_flatten_native*.pyd
+gui_dev/
+helpers/
+Taskfile.dev.yml
+
+# Default files for Editors and IDEs (vscode, cursor, idea, zed, sublime, etc.)
+.vscode/*
+.cursor/*
+.cursorrules
+.zed/*
+*.sublime-workspace
+*.sublime-project
+CLAUDE.md
+.claude
+.mypy_cache
+.pytest_cache
+.ruff_cache
+docs/superpowers/
+.superpowers/
+reviews/
+
+coverage/
+htmlcov/
+*.lcov
+
+.tmp/
+.temp/
+*coverage*
+
+# PyInstaller
+dist/
+
+# The test fixtures are real sample logs, and the end-to-end tests that read
+# them exist precisely because synthetic dicts let silent ingestion bugs
+# through. The blanket *.evtx / *.log rules above are for user data.
+!tests/fixtures/
+!tests/fixtures/**
+
+# Same reasoning for the external scenario harness: its inputs are sample
+# .evtx and .log files, and a scenario without its input is not a test.
+# `results` above still covers what a run writes.
+!tests/external/
+!tests/external/**
+tests/external/**/__pycache__/
+
+# Others
+samples/

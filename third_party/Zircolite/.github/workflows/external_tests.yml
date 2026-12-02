@@ -1,0 +1,46 @@
+name: external_tests
+
+# The scenario harness drives the real CLI inside the shipping image: flags,
+# exit codes and output files, none of which the pytest suite exercises end to
+# end. It found two scenarios asserting behaviour the code had already replaced,
+# which is exactly what it is for.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push supersedes a pull request or branch run. The event name keeps a
+# manual run out of the pushes' group, so a push never cancels one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch') }}
+
+jobs:
+  external_tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: pdm-project/setup-pdm@v4
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pdm install --dev
+
+      # The test image uses the shipping native build and runtime dependencies,
+      # tracked rules, and root execution for the harness's host-owned mounts.
+      # Rules are not refreshed, so an upstream release cannot change assertions.
+      - name: Run scenarios
+        run: pdm run python tests/external/run_external_tests.py --build --parallel 4
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: external-test-results
+          path: results/external-tests.json
+          if-no-files-found: ignore
