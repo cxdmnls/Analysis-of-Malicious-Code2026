@@ -27,14 +27,14 @@ Copy-Item .env.example .env
 
 ## 成员分工
 
-| 成员 | 主要目录 | 对接入口 |
+| 成员 | 从哪里开始 | 联调时验证什么 |
 | --- | --- | --- |
-| 一 | `frontend/` | `/api/tasks/*`、`app/schemas.py` |
-| 二 | `app/engines/yara_engine.py`、`rules/custom/yara/` | `YaraStaticEngine.scan(path, filename, max_bytes)` |
-| 三 | `app/engines/sigma_engine.py`、`rules/custom/sigma/` | `SigmaBehaviorEngine.scan(path_or_events, max_bytes)` |
-| 四 | `app/main.py`、`app/core/`、`app/database.py`、`scripts/` | 任务 API、规则管理、结果持久化、批量与评测 |
+| 一 · 前端 | 在 [frontend/index.html](frontend/index.html) 修改界面和交互。 | 启动后访问 `/`，验证上传、任务进度、证据展示和报告下载。请求与响应在 `/docs` 和 [app/schemas.py](app/schemas.py) 查看。 |
+| 二 · YARA | 在 [rules/custom/yara/](rules/custom/yara/) 添加自编规则，在 [yara_engine.py](app/engines/yara_engine.py) 调整静态扫描和证据提取。 | 仅选自编规则上传样本，核对结果中的 `static.hits`、字符串偏移和 PE 特征。 |
+| 三 · Sigma | 在 [rules/custom/sigma/](rules/custom/sigma/) 添加自编规则，在 [sigma_engine.py](app/engines/sigma_engine.py) 调整日志解析和字段映射。 | 仅选自编规则上传日志，核对 `behavior.hits`、原始事件和 ATT&CK 标签。行为日志格式参见 [用户手册](docs/USER_MANUAL.md#行为日志)。 |
+| 四 · 后端与评测 | 在 [app/main.py](app/main.py)、[app/core/](app/core/)、[app/database.py](app/database.py) 和 [scripts/](scripts/) 维护 API、规则管理、任务队列、持久化与评测。 | 用带标签的样本清单提交批量任务，核对指标和 JSON、CSV 导出。 |
 
-从 `main` 分出各自的功能分支，通过 PR 合并。修改 `schemas.py` 或引擎接口时同步给调用方，并运行冒烟测试。上游源码及改造点见 [third_party/SOURCES.md](third_party/SOURCES.md)。样本、日志、数据库、公开规则与缓存留在本地配置目录。
+从 `main` 分出各自的功能分支，例如 `feat/frontend`、`feat/yara`、`feat/sigma` 或 `feat/backend`，通过 PR 合并。修改 `schemas.py` 或引擎接口时同步给调用方，并运行冒烟测试。上游源码及改造点见 [third_party/SOURCES.md](third_party/SOURCES.md)。样本、日志、数据库、公开规则与缓存留在本地配置目录。
 
 ## 验证与交付
 
