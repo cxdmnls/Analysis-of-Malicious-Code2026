@@ -97,6 +97,23 @@ class TaskSummary(BaseModel):
     created: str
 
 
+class HashMatch(BaseModel):
+    task_id: str
+    sample_id: str
+    state: Literal["queued", "running", "completed", "failed", "interrupted"]
+    created: str
+    detected: bool | None
+    partial: bool
+    yara_hits: int
+    sigma_hits: int
+
+
+class HashLookup(BaseModel):
+    sha256: str
+    matches: list[HashMatch]
+    truncated: bool
+
+
 class TaskDetail(TaskSummary):
     groups: list[Group]
     rules: dict[str, dict[str, Any]] | None

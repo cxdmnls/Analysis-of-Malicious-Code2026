@@ -1,223 +1,765 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="data:,">
-  <title>静动态融合检测</title>
-  <style>
-    :root { color-scheme: dark; font: 16px/1.55 "Geist", "Microsoft YaHei", sans-serif; background: #101824; color: #e8f0f7; }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    body { margin: 0; }
-    header { border-bottom: 1px solid #2d4055; padding: 1.5rem max(1rem, calc((100vw - 72rem) / 2)); }
-    h1, h2 { margin: 0 0 .8rem; line-height: 1.25; }
-    h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); }
-    h2 { font-size: 1.25rem; }
-    main { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 1.25rem; max-width: 74rem; margin: auto; padding: 1.5rem 1rem; align-items: start; }
-    section { background: #172436; border: 1px solid #354a62; border-radius: 12px; padding: 1.25rem; min-width: 0; }
-    section + section { margin-top: 1rem; }
-    form, label { display: grid; gap: .5rem; }
-    form { gap: .85rem; }
-    input, select, textarea, button { font: inherit; max-width: 100%; }
-    input:not([type="checkbox"]), select, textarea { background: #101824; border: 1px solid #4d657f; border-radius: 6px; padding: .5rem; color: inherit; }
-    textarea { min-height: 8rem; }
-    button { cursor: pointer; color: #0b2220; background: #87ead7; border: 1px solid #87ead7; border-radius: 6px; padding: .45rem .8rem; }
-    button:disabled { opacity: .65; cursor: wait; }
-    button.task { background: #21344c; color: inherit; border-color: #4d657f; width: 100%; text-align: left; }
-    button[aria-current="true"] { border-color: #87ead7; }
-    fieldset { border: 1px solid #4d657f; border-radius: 6px; display: flex; gap: 1rem; }
-    fieldset label { display: inline-flex; align-items: center; gap: .25rem; }
-    :focus-visible { outline: 2px solid #ffdb91; outline-offset: 2px; }
-    summary { cursor: pointer; overflow-wrap: anywhere; }
-    details { margin: .75rem 0; }
-    ul { list-style: none; display: grid; gap: .4rem; padding: 0; }
-    a { color: #87ead7; }
-    progress { width: 100%; accent-color: #87ead7; }
-    pre { overflow: auto; background: #101824; padding: 1rem; max-height: 28rem; border-radius: 6px; }
-    .muted { color: #b5c5d7; }
-    .error { color: #ffb2a3; }
-    #downloads { display: flex; gap: 1rem; flex-wrap: wrap; }
-    @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>静动态融合检测</title>
+<style>
+  :root{color-scheme:light;--ink:#172829;--muted:#526867;--line:#d7e2df;--paper:#fff;--bg:#f0f5f2;--teal:#086653;--soft:#e7f4ed;--error:#982f31;--warn:#79520b;--mono:"IBM Plex Mono",Consolas,monospace;font:15px/1.55 "Geist","Microsoft YaHei","PingFang SC",sans-serif}
+  *,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+  body{margin:0;color:var(--ink);background:var(--bg)}
+  h1,h2,h3,p{margin:0}h2{font-size:1.25rem;line-height:1.35}h3{font-size:1rem}
+  a{color:var(--teal);text-underline-offset:.2em}button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}button:disabled{cursor:default;opacity:.58} :focus-visible{outline:3px solid #227bdf;outline-offset:3px}
+  .bar{background:#12342e;color:#f7fbf9}
+  .bar-inner,.shell{max-width:1350px;margin-inline:auto;padding-inline:clamp(16px,4vw,48px)}
+  .bar-inner{min-height:65px;display:flex;gap:20px;align-items:center;justify-content:space-between}
+  .brand,.bar a{display:inline-flex;gap:11px;align-items:center;color:inherit;text-decoration:none}.bar a:hover{text-decoration:underline}
+  .brand{font-weight:700}.brand svg{width:34px;height:34px}
+  .shell{padding-bottom:48px}.intro{padding:35px 0 25px}.intro h1{font-size:clamp(25px,4vw,39px);letter-spacing:-.035em;line-height:1.22;margin-bottom:8px}
+  .muted,.intro p,small{color:var(--muted)}small{font-size:.84rem}
+  .workspace{display:grid;grid-template-columns:minmax(290px,.87fr) minmax(0,1.55fr);gap:20px;align-items:start}
+  .stack{display:grid;gap:16px;min-width:0}.card{min-width:0;border:1px solid var(--line);border-radius:15px;background:var(--paper);box-shadow:0 3px 9px #16352707}
+  .card-head{padding:19px 20px 14px;display:flex;justify-content:space-between;align-items:start;gap:12px}
+  .card-head p{margin-top:4px}.pad{padding:0 20px 20px}
+  form,.fields{display:grid;gap:14px}label.field{display:grid;gap:5px;min-width:0}.field-title,legend{font-weight:650}legend{padding:0;margin-bottom:6px}
+  fieldset{min-width:0;border:0;margin:0;padding:0}
+  .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:#ecf2ef;border-radius:9px;padding:4px}
+  .choices label{position:relative;min-width:0;cursor:pointer}.choices input{position:absolute;opacity:0;margin:0}
+  .choices span{display:grid;place-items:center;min-height:34px;padding:3px;text-align:center;font-size:.84rem;line-height:1.24;border-radius:6px;color:#3f5553}
+  .choices input:checked+span{background:white;color:var(--teal);font-weight:700;box-shadow:0 1px 4px #12342e20}
+  .choices input:focus-visible+span{outline:2px solid #227bdf;outline-offset:1px}
+  input[type=file],input[type=text],select,textarea{width:100%;min-width:0;border:1px solid #b7cbc5;border-radius:7px;background:#fff;padding:8px 10px}
+  input[type=file]{background:#f9fbfa;font-size:.88rem;padding:6px}input::file-selector-button{font:inherit;background:#e9f2ee;color:#164d40;border:0;border-radius:5px;margin-right:7px;padding:6px 8px;cursor:pointer}
+  textarea{min-height:110px;resize:vertical;font:12px/1.55 var(--mono)}select{min-height:40px}
+  .button{display:inline-flex;justify-content:center;align-items:center;gap:7px;text-decoration:none;background:white;border:1px solid #b7cbc5;border-radius:7px;padding:7px 11px;color:#254642;font-weight:650;font-size:.88rem}
+  .button:hover:not(:disabled){background:var(--soft)}.primary{min-height:42px;background:var(--teal);color:#fff;border-color:var(--teal)}.primary:hover:not(:disabled){background:#075646}
+  .issue{color:var(--error);border:1px solid #ecd3d3;background:#fff4f4;border-radius:7px;padding:9px 11px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .warning{border-color:#efdfb8;background:#fff8e7;color:var(--warn)}.notice-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  #history{list-style:none;display:grid;gap:6px;max-height:320px;overflow:auto;margin:0;padding:3px}
+  .task{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:8px 9px;background:#f8fbf9;border:1px solid transparent;border-radius:7px}
+  .task:hover,.task[aria-current=true]{background:var(--soft);border-color:#a8cdbd}
+  .task small{display:block}.mono,code,pre{font-family:var(--mono);overflow-wrap:anywhere}
+  .status{display:inline-flex;align-items:center;gap:6px;flex:none;font-size:.78rem;font-weight:700;padding:3px 8px;border-radius:20px;color:#25564e;background:#ecf3f0}
+  .status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .status[data-state=running]{color:#155589;background:#eaf3ff}.status[data-state=failed],.status[data-state=hit]{color:#982f31;background:#fff0f0}
+  .status[data-state=interrupted],.status[data-state=partial]{color:var(--warn);background:#fff5db}
+  .result-inner{display:grid;gap:13px}.blank{min-height:295px;display:grid;place-content:center;text-align:center;justify-items:center;gap:8px;padding:20px;background:#f7fbf9;border:1px dashed #b8cdc5;border-radius:11px}
+  .blank svg{width:43px;height:43px;color:var(--teal);padding:8px;border:1px solid #b8d8c9;border-radius:10px;background:var(--soft)}
+  #task-id{font-size:.86rem}.progress-top,.section-head,.download-line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .progress-box{padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#f5faf7}
+  progress{display:block;width:100%;height:9px;margin:8px 0 1px;border:0;border-radius:8px;overflow:hidden;accent-color:var(--teal);background:#deebe4}
+  progress::-webkit-progress-bar{background:#deebe4}progress::-webkit-progress-value{background:var(--teal)}
+  .download-line{border:1px solid var(--line);border-radius:9px;padding:10px 12px}.downloads{display:flex;gap:6px;flex-wrap:wrap}
+  .items{display:grid;gap:10px}details{min-width:0}
+  summary{display:block;cursor:pointer;list-style:none;padding:9px 11px;overflow-wrap:anywhere}
+  summary::-webkit-details-marker{display:none}summary::before{content:"›";display:inline-block;margin-right:8px;font-size:1.2em;font-weight:700;color:var(--teal)}
+  details[open]>summary::before{transform:rotate(90deg)}.panel{border:1px solid var(--line);border-radius:8px}.panel>summary{font-weight:650}
+  .panel[open]>summary{border-bottom:1px solid var(--line)}.detail-body{padding:10px;display:grid;gap:9px;min-width:0}
+  .sample>summary .status{float:right;margin-left:7px}
+  .track{border:1px solid var(--line);background:#f9fbfa;padding:10px;border-radius:8px;display:grid;gap:9px;min-width:0}
+  .tags{display:flex;gap:5px;flex-wrap:wrap}.tag{padding:1px 6px;border-radius:4px;background:#e7efeb;color:#294944;font-size:.8rem;overflow-wrap:anywhere;max-width:100%}
+  .tag.attack{background:#eaf1fd;color:#1f4c74}
+  dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0;font-size:.88rem}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+  pre{background:#edf4f0;margin:0;white-space:pre-wrap;font-size:.84rem;max-height:23rem;overflow:auto;padding:8px;border-radius:6px}
+  .scroll-table{overflow:auto;max-height:24rem}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+  th{color:#34514d;background:#edf4f0}td:first-child{white-space:nowrap}.wrap-first td:first-child{white-space:normal}
+  @media(max-width:865px){.workspace{grid-template-columns:1fr}.form-card{grid-area:form}.result-card{grid-area:results}.history-card{grid-area:past}.workspace{grid-template-areas:"form" "results" "past"}.stack.left{display:contents}.intro{padding-top:24px}}
+  @media(prefers-reduced-motion:no-preference){.task,.button{transition:background .15s ease}}
+  :root{--ink:#1d2b44;--muted:#53647c;--line:#dce4ef;--bg:#f5f8fe;--teal:#214fce;--soft:#eaf0ff}
+  .bar{background:white;color:#22365a;border-bottom:1px solid var(--line)}
+  .bar-inner{min-height:57px}.brand svg{width:28px;height:28px}.bar a{font-size:.87rem}
+  .intro{padding:43px 0 18px;text-align:center}
+  .intro-mark{display:block;width:43px;height:43px;color:var(--teal);margin:0 auto 13px}
+  .intro h1{font-weight:750;font-size:clamp(29px,5vw,44px);color:#203660}
+  .entry{width:min(100%,660px);margin:0 auto 27px;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 7px 24px #2849840b}
+  .entry-switch{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:0 14px}
+  .entry-switch button{padding:13px 5px 11px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);font-weight:650}
+  .entry-switch button[aria-pressed=true]{color:var(--teal);border-bottom-color:var(--teal)}
+  .entry-panel{padding:20px clamp(15px,4vw,29px) 24px}
+  .choices{background:#f0f4fc}.choices span{color:#425778}.choices input:checked+span{color:var(--teal)}
+  input[type=file],input[type=text],select,textarea,.button{border-color:#c5d1e4}
+  input[type=file],.task,.blank,.progress-box,.track{background:#f6f8fe}
+  input::file-selector-button{background:#eaf0ff;color:#244aa2}.button{color:#294777}
+  .primary{background:var(--teal);border-color:var(--teal);color:white}.primary:hover:not(:disabled){background:#1943b4}
+  .task:hover,.task[aria-current=true]{border-color:#a8bbef}
+  .blank{min-height:180px;border-color:#c0cdeb}.blank svg{border-color:#c4d0ef}.status{background:#eaf0ff;color:#234b9d}
+  progress{background:#e2e9fa}progress::-webkit-progress-bar{background:#e2e9fa}
+  pre,th{background:#edf2fd}th{color:#304876}.tag{background:#edf2fd;color:#344d80}
+  .workspace:not(.has-task){max-width:660px;margin-inline:auto;display:block}
+  .workspace:not(.has-task) .result-card{display:none}
+  .hash-search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .hash-search input{font-family:var(--mono);font-size:.87rem}
+  .hash-file{padding-top:12px;border-top:1px solid var(--line)}
+  .hash-results{display:grid;gap:8px;margin-top:10px}
+  .hash-match{border:1px solid var(--line);padding:9px 11px;border-radius:8px;background:#f8faff;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+  .hash-match strong,.hash-match small{display:block;overflow-wrap:anywhere}
+  @media(max-width:865px){.intro{padding-top:28px}.workspace.has-task{grid-template-areas:"results" "past"}}
+  @media(max-width:400px){.hash-search{grid-template-columns:1fr}.hash-match{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-  <header><h1>静动态融合检测</h1></header>
-  <main>
-    <div>
-      <section aria-labelledby="create-title">
-        <h2 id="create-title">新建任务</h2>
-        <form id="task-form">
-          <label>输入方式
-            <select id="mode">
-              <option value="upload">上传文件或日志</option>
-              <option value="batch">JSON 样本清单</option>
-              <option value="directory">扫描本地目录</option>
-            </select>
-          </label>
-          <div id="upload-fields">
-            <label>静态样本 <input name="file" type="file"></label>
-            <label>行为日志 <input name="log" type="file" accept=".evtx,.json,.jsonl"></label>
-          </div>
-          <div id="batch-fields" hidden>
-            <label>样本清单 <textarea name="manifest" placeholder='{"items":[{"sample_id":"case-01","file":"example.bin","label":"benign"}]}'></textarea></label>
-          </div>
-          <div id="directory-fields" hidden>
-            <label>相对目录 <input name="directory" value="."></label>
-            <label>输入类型 <select name="kind"><option value="file">样本</option><option value="log">日志</option></select></label>
-          </div>
-          <label id="label-field">真实标签
-            <select name="label">
-              <option value="">无标签</option><option value="malicious">恶意</option><option value="benign">良性</option>
-            </select>
-          </label>
-          <fieldset><legend>规则来源</legend>
-            <label><input type="checkbox" name="groups" value="custom" checked> 自编</label>
-            <label><input type="checkbox" name="groups" value="public"> 公开</label>
-          </fieldset>
-          <button type="submit">提交扫描</button>
-          <div id="notice" class="error" role="alert"></div>
-        </form>
-      </section>
-      <section><h2>最近任务</h2><ul id="history"></ul><p id="empty-history" class="muted">暂无任务</p></section>
+<header class="bar">
+  <div class="bar-inner">
+    <div class="brand">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#214fce"/><path d="M7 17h5l3-6 4 12 3-6h5" fill="none" stroke="#e0f6e7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      课程检测平台
     </div>
-    <section aria-labelledby="result-title">
-      <h2 id="result-title">任务结果</h2>
-      <p id="progress-text" class="muted" role="status">提交任务或选择一条历史记录</p>
-      <progress id="progress" aria-label="任务进度" hidden></progress>
-      <div id="downloads"></div>
-      <div id="results"></div>
+    <a href="/docs">接口文档 <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<main class="shell">
+  <div class="intro">
+    <svg class="intro-mark" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4l14 6v9c0 7-5 13-14 17C11 32 6 26 6 19v-9l14-6Z"/><path d="M12 20h5l3-5 3 10 2-5h4"/></svg>
+    <h1>静动态融合检测</h1>
+    <p>扫描样本、分析行为日志，或通过 SHA-256 查找本地检测记录。</p>
+  </div>
+  <section class="entry" aria-label="检测与查询">
+    <div class="entry-switch" role="group" aria-label="入口">
+      <button id="scan-tab" type="button" aria-controls="scan-panel" aria-pressed="true">文件检测</button>
+      <button id="hash-tab" type="button" aria-controls="hash-panel" aria-pressed="false">哈希查询</button>
+    </div>
+    <div id="scan-panel" class="entry-panel">
+          <form id="task-form">
+            <fieldset><legend>输入方式</legend>
+              <div class="choices">
+                <label><input type="radio" name="mode" value="upload" checked><span>文件上传</span></label>
+                <label><input type="radio" name="mode" value="batch"><span>JSON 清单</span></label>
+                <label><input type="radio" name="mode" value="directory"><span>本地目录</span></label>
+              </div>
+            </fieldset>
+            <div id="upload-fields" class="fields">
+              <label class="field"><span class="field-title">静态样本 · YARA</span><input name="file" type="file"></label>
+              <label class="field"><span class="field-title">行为日志 · Sigma</span><input name="log" type="file" accept=".evtx,.json,.jsonl" aria-describedby="upload-help"></label>
+              <small id="upload-help">至少选一项。两项合并为一个样本。日志支持 EVTX、JSON、JSONL。</small>
+            </div>
+            <div id="batch-fields" class="fields" hidden>
+              <label class="field"><span class="field-title">样本清单</span><textarea name="manifest" spellcheck="false" aria-describedby="batch-help" placeholder='{"items":[{"sample_id":"case-01","file":"example.bin","label":"benign"}]}'></textarea></label>
+              <small id="batch-help">文件与日志路径相对服务端配置的根目录。按清单内的 label 评测。</small>
+            </div>
+            <div id="directory-fields" class="fields" hidden>
+              <label class="field"><span class="field-title">输入类型</span><select name="kind"><option value="file">样本目录</option><option value="log">日志目录</option></select></label>
+              <label class="field"><span class="field-title">相对目录</span><input name="directory" type="text" value="." aria-describedby="directory-help"></label>
+              <small id="directory-help">使用服务端的样本根目录或日志根目录。点号表示根目录。</small>
+            </div>
+            <label class="field" id="label-field"><span class="field-title">真实标签</span>
+              <select name="label"><option value="">未标注</option><option value="malicious">恶意</option><option value="benign">良性</option></select>
+            </label>
+            <fieldset><legend>规则来源</legend><div class="choices">
+              <label><input type="radio" name="rules" value="custom" checked><span>仅自编规则</span></label>
+              <label><input type="radio" name="rules" value="public"><span>仅公开规则</span></label>
+              <label><input type="radio" name="rules" value="both"><span>两者组合</span></label>
+            </div></fieldset>
+            <button class="button primary" id="submit" type="submit">提交检测</button>
+            <p class="issue" id="submit-error" role="alert" hidden></p>
+          </form>
+    </div>
+    <div id="hash-panel" class="entry-panel" hidden>
+      <form id="hash-form">
+        <label class="field" for="hash-input"><span class="field-title">文件 SHA-256</span></label>
+        <div class="hash-search">
+          <input id="hash-input" type="text" name="sha256" placeholder="输入 64 位十六进制哈希" autocomplete="off" spellcheck="false" aria-describedby="hash-help">
+          <button id="hash-submit" class="button primary" type="submit">查询记录</button>
+        </div>
+        <small id="hash-help">查询本机已保存的检测记录。</small>
+        <label class="field hash-file"><span class="field-title">从文件计算 SHA-256</span>
+          <input id="hash-file" type="file" aria-describedby="hash-file-help">
+          <small id="hash-file-help">在浏览器内计算，仅将哈希值用于查询。</small>
+        </label>
+        <p class="muted" id="hash-status" role="status" hidden></p>
+        <p class="issue" id="hash-error" role="alert" hidden></p>
+      </form>
+      <div id="hash-results" class="hash-results"></div>
+    </div>
+  </section>
+  <div id="workspace" class="workspace">
+    <div class="stack left">
+      <section class="card history-card" aria-labelledby="history-title">
+        <div class="card-head"><div><h2 id="history-title">最近任务</h2><p class="muted">选择任务 ID 查看详情</p></div><button class="button" id="refresh-history" type="button">刷新</button></div>
+        <div class="pad"><ul id="history"></ul><p class="muted" id="history-empty" role="status">正在读取任务…</p></div>
+      </section>
+    </div>
+    <section class="card result-card" aria-labelledby="result-title">
+      <div class="card-head"><div><h2 id="result-title" tabindex="-1">任务结果</h2><p id="task-id" class="mono muted" hidden></p></div><span id="task-state" class="status" hidden></span></div>
+      <div class="pad result-inner">
+        <div id="empty-result" class="blank">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7m-7 4h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>等待任务</h3><p class="muted">提交检测或选择一条历史任务。</p>
+        </div>
+        <div id="task-progress" class="progress-box" hidden>
+          <div class="progress-top"><span id="progress-label" role="status"></span><small id="task-groups"></small></div>
+          <progress id="progress" aria-label="已处理的样本数"></progress>
+        </div>
+        <div class="notice-row" id="query-notice" hidden><p id="query-error" class="issue" role="alert"></p><button class="button" id="retry" type="button">重新查询</button></div>
+        <p id="task-error" class="issue" role="alert" hidden></p>
+        <div id="report"></div>
+        <p id="download-status" role="status" hidden></p>
+        <div class="items" id="results"></div>
+      </div>
     </section>
-  </main>
-  <script>
-    const byId = id => document.getElementById(id);
-    const form = byId("task-form");
-    const modes = ["upload", "batch", "directory"];
-    const stateNames = {queued: "排队中", running: "扫描中", completed: "已完成", failed: "失败", interrupted: "已中断"};
-    const terminal = new Set(["completed", "failed", "interrupted"]);
-    let active = null;
-    let timer;
-    let rendered = "";
+  </div>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const form = byId("task-form");
+const states = {queued:"排队中", running:"检测中", completed:"已完成", failed:"失败", interrupted:"已中断"};
+const sourceNames = {custom:"自编规则", public:"公开规则"};
+const labelNames = {malicious:"恶意", benign:"良性"};
+const terminal = new Set(["completed","failed","interrupted"]);
+const pageSize = 12;
+let active = null;
+let historyRequest = 0;
 
-    async function api(path, options) {
-      const response = await fetch(path, options);
-      const data = await response.json();
-      if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
-      return data;
+function node(tag, value, className) {
+  const element = document.createElement(tag);
+  if (value !== undefined && value !== null) element.textContent = String(value);
+  if (className) element.className = className;
+  return element;
+}
+
+function setText(id, value) {
+  const element = byId(id);
+  if (element.textContent !== value) element.textContent = value;
+}
+
+function message(id, value, className) {
+  const element = byId(id);
+  setText(id, value || "");
+  element.hidden = !value;
+  if (className) element.className = className;
+}
+
+function status(state, caption = states[state] || state) {
+  const element = node("span", caption, "status");
+  element.dataset.state = state;
+  return element;
+}
+
+function button(caption, action) {
+  const element = node("button", caption, "button");
+  element.type = "button";
+  element.addEventListener("click", action);
+  return element;
+}
+
+function errorText(detail) {
+  if (Array.isArray(detail)) return detail.map(item => {
+    const field = Array.isArray(item.loc) ? item.loc.slice(1).join(".") : "";
+    return [field, item.msg || String(item)].filter(Boolean).join(" · ");
+  }).join("\n");
+  return typeof detail === "string" ? detail : detail ? JSON.stringify(detail) : "";
+}
+
+async function request(path, options) {
+  let response;
+  try { response = await fetch(path, {...options, cache:"no-store"}); }
+  catch (error) {
+    if (error.name === "AbortError") throw error;
+    throw new Error("无法连接检测服务，请确认本地服务正在运行。");
+  }
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new Error(errorText(payload?.detail) || "请求失败（HTTP " + response.status + "）。");
+  }
+  return response;
+}
+
+async function json(path, options) {
+  const response = await request(path, options);
+  try { return await response.json(); }
+  catch { throw new Error("服务返回了无法读取的 JSON。"); }
+}
+
+function detail(caption, build, open = false, className = "panel") {
+  const panel = node("details", null, className);
+  const summary = node("summary");
+  summary.append(caption);
+  const content = node("div", null, "detail-body");
+  panel.append(summary, content);
+  const populate = () => {
+    if (panel.open && !content.hasChildNodes()) build(content);
+  };
+  panel.open = open;
+  populate();
+  panel.addEventListener("toggle", populate);
+  return panel;
+}
+
+function raw(caption, data) {
+  return detail(caption, body => body.append(node("pre", JSON.stringify(data, null, 2))));
+}
+
+function pairs(entries) {
+  const list = node("dl");
+  for (const [name, value] of entries) list.append(node("dt", name), node("dd", value ?? "—"));
+  return list;
+}
+
+function table(headers, rows, className = "") {
+  const wrap = node("div", null, "scroll-table");
+  const grid = node("table", null, className);
+  const header = grid.createTHead().insertRow();
+  for (const label of headers) {
+    const cell = node("th", label);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = grid.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) row.append(node("td", value ?? "—"));
+  }
+  wrap.append(grid);
+  return wrap;
+}
+
+function tags(values, attackOnly = false) {
+  const group = node("div", null, "tags");
+  for (const value of values || []) {
+    const attack = String(value).toLowerCase().startsWith("attack.");
+    if (!attackOnly || attack) group.append(node("span", value, attack ? "tag attack" : "tag"));
+  }
+  return group;
+}
+
+function limitedList(host, values, render, limit = pageSize) {
+  let shown = 0;
+  const entries = node("div", null, "items");
+  const more = button("显示更多", () => {
+    const first = shown;
+    append();
+    entries.children[first]?.querySelector("summary")?.focus();
+  });
+  function append() {
+    for (const value of values.slice(shown, shown + limit)) entries.append(render(value, shown++));
+    more.hidden = shown >= values.length;
+    more.textContent = "显示更多（剩余 " + (values.length - shown) + "）";
+  }
+  host.append(entries, more);
+  append();
+}
+
+function yaraResult(scan) {
+  const pane = node("div", null, "track");
+  const hits = scan.hits || [];
+  pane.append(node("h3", "YARA 静态检测 · " + hits.length + " 条命中"),
+    pairs([["SHA-256", scan.sha256], ["MD5", scan.md5]]));
+  if (scan.pe) {
+    const sections = scan.pe.sections || [];
+    const imports = scan.pe.suspicious_imports || [];
+    pane.append(detail("PE 特征 · " + sections.length + " 个节区 / " + imports.length + " 条可疑导入", body => {
+      if (sections.length) body.append(table(["节区","熵"], sections.map(item => [item.name,item.entropy])));
+      if (imports.length) body.append(table(["DLL","API"], imports.map(item => [item.dll,item.api])));
+      else body.append(node("small", "没有可疑导入记录。"));
+    }));
+  } else pane.append(node("small", "该输入没有可展示的 PE 特征。"));
+  if (!hits.length) pane.append(node("small", "已运行的 YARA 规则未命中。"));
+  limitedList(pane, hits, (hit, index) => detail(hit.rule + " · " + (sourceNames[hit.group] || hit.group), body => {
+    body.append(pairs([["规则文件", hit.source]]));
+    if (hit.tags?.length) body.append(tags(hit.tags));
+    if (Object.keys(hit.meta || {}).length) body.append(raw("规则元数据", hit.meta));
+    if (hit.strings?.length) body.append(table(["标识","文件偏移","命中长度","十六进制上下文"], hit.strings.map(match => [
+      match.identifier, hexOffset(match.offset), match.length + " B",
+      hexOffset(match.context_offset) + "  ·  " + (match.context_hex || "—")
+    ])));
+    else body.append(node("small", "规则未返回字符串证据。"));
+  }, index === 0));
+  return pane;
+}
+
+function hexOffset(value) {
+  return Number.isSafeInteger(value) ? "0x" + value.toString(16).toUpperCase() + " (" + value + ")" : "—";
+}
+
+function sigmaResult(scan) {
+  const pane = node("div", null, "track");
+  const hits = scan.hits || [];
+  pane.append(node("h3", "Sigma 行为检测 · " + hits.length + " 条命中"));
+  pane.append(node("small", "日志事件 " + (scan.events ?? "—") + " 条 · 适用规则组 " +
+    ((scan.applicable_groups || []).map(group => sourceNames[group] || group).join("、") || "无")));
+  if (Object.keys(scan.query_errors || {}).length) pane.append(raw("Sigma 查询错误", scan.query_errors));
+  if (!hits.length) pane.append(node("small", "已运行的 Sigma 规则未命中。"));
+  limitedList(pane, hits, (hit, index) => detail((hit.title || hit.rule) + " · 事件索引 " + hit.event_index, body => {
+    body.append(pairs([["规则 ID", hit.rule], ["规则来源", sourceNames[hit.group] || hit.group], ["规则文件", hit.source]]));
+    if (hit.tags?.length) body.append(tags(hit.tags));
+    body.append(raw("原始事件", hit.event));
+  }, index === 0));
+  return pane;
+}
+
+function resultCard(row, index) {
+  const outcome = row.detected ? (row.partial ? "命中 · 部分完成" : "有命中") : row.detected === null || row.partial ? "无法判定" : "无命中";
+  const label = node("span");
+  label.append(node("span", row.sample_id), status(row.partial || row.detected === null ? "partial" : row.detected ? "hit" : "completed", outcome));
+  return detail(label, body => {
+    body.append(node("small", "真实标签 · " + (labelNames[row.label] || "未标注")));
+    for (const [key, error] of Object.entries(row.errors || {})) {
+      const channel = {file:"YARA",log:"Sigma"}[key] || key;
+      body.append(node("div", channel + " · " + error, "issue warning"));
     }
+    if (row.static) body.append(yaraResult(row.static));
+    if (row.behavior) body.append(sigmaResult(row.behavior));
+  }, index === 0, "panel sample");
+}
 
-    function detail(title, data) {
-      const row = document.createElement("details");
-      const summary = document.createElement("summary");
-      summary.textContent = title;
-      const content = document.createElement("pre");
-      content.textContent = JSON.stringify(data, null, 2);
-      row.append(summary, content);
+function metricPanel(metrics) {
+  return detail("评测指标 · " + metrics.scored + " / " + metrics.total + " 个样本计分", body => {
+    const metricsNames = {accuracy:"准确率",recall:"召回率",tpr:"真阳性率",fpr:"误报率",precision:"精确率",f1:"F1"};
+    const exclusionNames = {unlabeled:"未标注",incomplete:"未完成"};
+    const values = [["TP", metrics.tp], ["FP", metrics.fp], ["TN", metrics.tn], ["FN", metrics.fn]];
+    for (const [key, label] of Object.entries(metricsNames)) {
+      values.push([label, metrics[key] == null ? "—" : (metrics[key] * 100).toFixed(2) + "%"]);
+    }
+    for (const [key, value] of Object.entries(metrics.exclusions || {})) values.push(["未计分 · " + (exclusionNames[key] || key), value]);
+    body.append(table(["指标","数值"], values));
+  });
+}
+
+function rulePanel(rules) {
+  return detail("规则加载记录", body => {
+    for (const [name, pack] of Object.entries(rules)) {
+      const [group, engine] = name.split(".");
+      const errors = Object.entries(pack.errors || {});
+      body.append(detail((sourceNames[group] || group) + " · " + (engine || "").toUpperCase() +
+        " · 加载 " + pack.loaded + " / 错误 " + errors.length, info => {
+        if (errors.length) info.append(table(["规则文件","加载错误"], errors, "wrap-first"));
+        const files = pack.files || [];
+        if (files.length) info.append(table(["规则文件","SHA-256"], files.map(file => [file.path, file.sha256]), "wrap-first"));
+        if (!files.length && !errors.length) info.append(node("small","该规则组没有加载记录。"));
+      }));
+    }
+  });
+}
+async function download(session, format, control) {
+  control.disabled = true;
+  message("download-status", "正在下载 " + format.toUpperCase() + "…", "muted");
+  try {
+    const response = await request(taskPath(session.id) + "/report?format=" + format, {signal:session.controller.signal});
+    const file = await response.blob();
+    if (active !== session) return;
+    const url = URL.createObjectURL(file);
+    const link = node("a");
+    link.href = url;
+    link.download = session.id + "." + format;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    message("download-status", "已发送 " + format.toUpperCase() + " 下载。", "muted");
+  } catch (error) {
+    if (active === session && error.name !== "AbortError") message("download-status", error.message, "issue");
+  } finally { control.disabled = false; }
+}
+
+function taskPath(id) { return "/api/tasks/" + encodeURIComponent(id); }
+
+function renderReport(session, task) {
+  const ready = task.metrics != null;
+  const note = ready ? "JSON 含检测证据，CSV 含评测指标。" :
+    terminal.has(task.state) ? "此任务未生成可下载报告。" : "检测完成并生成评测结果后可下载。";
+  const report = byId("report");
+  const key = session.id + ":" + note;
+  if (report.dataset.key === key) return;
+  report.dataset.key = key;
+  const row = node("div", null, "download-line");
+  const heading = node("div");
+  heading.append(node("h3", "任务报告"), node("small",note));
+  row.append(heading);
+  if (ready) {
+    const actions = node("div", null, "downloads");
+    for (const format of ["json","csv"]) {
+      const action = button("下载 " + format.toUpperCase(), () => download(session, format, action));
+      actions.append(action);
+    }
+    row.append(actions);
+  }
+  report.replaceChildren(row);
+}
+
+function renderTask(session, task) {
+  const current = byId("task-state");
+  current.hidden = false;
+  current.dataset.state = task.state;
+  setText("task-state", states[task.state] || task.state);
+  const progress = byId("progress");
+  progress.max = task.total || 1;
+  progress.value = task.completed;
+  setText("progress-label", "已处理 " + task.completed + " / " + task.total + " 个样本");
+  setText("task-groups", task.groups.map(group => sourceNames[group] || group).join(" + "));
+  message("task-error", task.error || (task.state === "failed" ? "检测任务执行失败。" :
+    task.state === "interrupted" ? "此任务在服务重启时中断。" : ""));
+  renderReport(session, task);
+
+  const results = byId("results");
+  if (task.rules && !session.ruleNode) {
+    session.ruleNode = rulePanel(task.rules);
+    results.prepend(session.ruleNode);
+  }
+  if (task.metrics && !session.metricNode) {
+    session.metricNode = metricPanel(task.metrics);
+    results.insertBefore(session.metricNode, session.sampleNode || null);
+  }
+  if (!session.sampleNode) {
+    const heading = node("div", null, "section-head");
+    heading.append(node("h3", "样本证据"), node("small"));
+    session.sampleHeading = heading.lastChild;
+    session.sampleNode = node("section", null, "items");
+    session.sampleList = node("div", null, "items");
+    session.shown = 0;
+    session.more = button("显示更多", () => {
+      const first = session.shown;
+      updateSamples(session, session.latest.results, true);
+      session.sampleList.children[first]?.querySelector("summary")?.focus();
+    });
+    session.sampleNote = node("p", null, "muted");
+    session.sampleNode.append(heading, session.sampleNote, session.sampleList, session.more);
+    results.append(session.sampleNode);
+  }
+  session.latest = task;
+  updateSamples(session, task.results);
+}
+
+function updateSamples(session, rows, expand = false) {
+  const empty = rows.length === 0;
+  session.sampleNote.hidden = !empty;
+  session.sampleNote.textContent = terminal.has(session.latest.state) ? "此任务没有样本结果。" : "样本结果将在处理完成后陆续显示。";
+  session.sampleHeading.textContent = rows.length + " 个结果";
+  const to = Math.min(rows.length, expand ? session.shown + pageSize : Math.max(pageSize,session.shown));
+  while (session.shown < to) {
+    const index = session.shown++;
+    session.sampleList.append(resultCard(rows[index], index));
+  }
+  session.more.hidden = to >= rows.length;
+  session.more.textContent = "显示更多（剩余 " + (rows.length - to) + "）";
+}
+
+async function refreshHistory() {
+  const token = ++historyRequest;
+  try {
+    const tasks = await json("/api/tasks");
+    if (token !== historyRequest) return;
+    const selected = document.activeElement?.dataset.task;
+    byId("history").replaceChildren(...tasks.map(task => {
+      const row = node("li");
+      const action = button("", () => selectTask(task.id, true));
+      action.className = "task";
+      action.dataset.task = task.id;
+      action.title = task.id;
+      action.setAttribute("aria-current", String(task.id === active?.id));
+      const progress = node("span");
+      progress.append(node("span", task.id.slice(0, 10), "mono"), node("small", task.completed + " / " + task.total + " 个样本"));
+      action.append(progress, status(task.state));
+      row.append(action);
       return row;
-    }
+    }));
+    for (const action of byId("history").querySelectorAll("button")) if (action.dataset.task === selected) action.focus();
+    message("history-empty", tasks.length ? "" : "暂无任务。", "muted");
+  } catch (error) {
+    if (token === historyRequest) message("history-empty", error.message, "issue");
+  }
+}
 
-    async function refreshHistory() {
-      const tasks = await api("/api/tasks");
-      const list = byId("history");
-      const focus = document.activeElement?.dataset.task;
-      const entries = tasks.map(task => {
-        const item = document.createElement("li");
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "task";
-        button.dataset.task = task.id;
-        button.textContent = `${task.id.slice(0, 8)} · ${stateNames[task.state]} · ${task.completed}/${task.total}`;
-        button.setAttribute("aria-current", String(task.id === active));
-        button.addEventListener("click", () => selectTask(task.id));
-        item.append(button);
-        return item;
-      });
-      list.replaceChildren(...entries);
-      if (focus) list.querySelector(`[data-task="${focus}"]`)?.focus();
-      byId("empty-history").hidden = tasks.length > 0;
-    }
+async function poll(session) {
+  try {
+    const task = await json(taskPath(session.id), {signal:session.controller.signal});
+    if (active !== session) return;
+    const prev = session.latest;
+    byId("query-notice").hidden = true;
+    renderTask(session, task);
+    if (!prev || prev.state !== task.state || prev.completed !== task.completed) void refreshHistory();
+    if (!terminal.has(task.state)) session.timer = setTimeout(() => poll(session), 800);
+  } catch (error) {
+    if (active !== session || error.name === "AbortError") return;
+    setText("query-error", error.message);
+    byId("query-notice").hidden = false;
+  }
+}
 
-    async function selectTask(id) {
-      clearTimeout(timer);
-      active = id;
-      try {
-        const task = await api(`/api/tasks/${id}`);
-        if (active !== id) return;
-        const status = `${stateNames[task.state]} · ${task.completed} / ${task.total}${task.error ? " · " + task.error : ""}`;
-        if (byId("progress-text").textContent !== status) byId("progress-text").textContent = status;
-        const progress = byId("progress");
-        progress.hidden = false;
-        progress.max = task.total;
-        progress.value = task.completed;
-        const key = `${id}:${task.state}:${task.completed}`;
-        if (rendered !== key) {
-          const downloads = byId("downloads");
-          const results = byId("results");
-          downloads.replaceChildren();
-          results.replaceChildren();
-          if (task.metrics) {
-            for (const format of ["json", "csv"]) {
-              const link = document.createElement("a");
-              link.href = `/api/tasks/${id}/report?format=${format}`;
-              link.textContent = `下载 ${format.toUpperCase()} 报告`;
-              downloads.append(link);
-            }
-            results.append(detail("评测指标", task.metrics));
-          }
-          if (task.rules) results.append(detail("规则加载记录", task.rules));
-          for (const row of task.results) {
-            const outcome = row.partial ? (row.detected ? "部分完成 · 有命中" : "部分完成 · 无法判定")
-                                        : (row.detected ? "有命中" : "无命中");
-            results.append(detail(`${row.sample_id} · ${outcome}`, row));
-          }
-          rendered = key;
-        }
-        await refreshHistory();
-        if (active === id && !terminal.has(task.state)) timer = setTimeout(() => selectTask(id), 900);
-      } catch (error) {
-        if (active === id) byId("notice").textContent = error.message;
-      }
-    }
+function selectTask(id, focus = false) {
+  if (!id) return;
+  byId("workspace").classList.add("has-task");
+  if (active) {
+    clearTimeout(active.timer);
+    active.controller.abort();
+  }
+  active = {id, controller:new AbortController()};
+  const url = new URL(location.href);
+  url.searchParams.set("task",id);
+  history.replaceState(null,"",url);
+  for (const action of byId("history").querySelectorAll("button")) action.setAttribute("aria-current", String(action.dataset.task === id));
+  byId("empty-result").hidden = true;
+  message("task-id", id);
+  byId("task-state").hidden = true;
+  setText("task-state","");
+  byId("task-progress").hidden = false;
+  byId("progress").removeAttribute("value");
+  setText("progress-label","正在读取任务…");
+  setText("task-groups","");
+  byId("query-notice").hidden = true;
+  message("task-error","");
+  message("download-status","");
+  byId("report").replaceChildren();
+  delete byId("report").dataset.key;
+  byId("results").replaceChildren();
+  if (focus) byId("result-title").focus();
+  void poll(active);
+}
 
-    byId("mode").addEventListener("change", event => {
-      for (const mode of modes) byId(mode + "-fields").hidden = mode !== event.target.value;
-      byId("label-field").hidden = event.target.value === "batch";
-    });
-    form.addEventListener("submit", async event => {
-      event.preventDefault();
-      const button = form.querySelector("button");
-      const notice = byId("notice");
-      const mode = byId("mode").value;
-      button.disabled = true;
-      notice.textContent = "";
-      try {
-        const fields = new FormData(form);
-        const groups = fields.getAll("groups");
-        const label = fields.get("label") || null;
-        if (!groups.length) throw new Error("请选择规则来源");
-        const options = {method: "POST"};
-        if (mode === "upload") {
-          const body = new FormData();
-          for (const name of ["file", "log"]) if (fields.get(name).name) body.append(name, fields.get(name));
-          if (!body.has("file") && !body.has("log")) throw new Error("请选择样本或日志");
-          for (const group of groups) body.append("groups", group);
-          if (label) body.append("label", label);
-          options.body = body;
-        } else {
-          const payload = mode === "batch" ? JSON.parse(fields.get("manifest"))
-                          : {directory: fields.get("directory"), kind: fields.get("kind"), label};
-          options.headers = {"Content-Type": "application/json"};
-          options.body = JSON.stringify({...payload, groups});
-        }
-        const task = await api("/api/tasks/" + mode, options);
-        await selectTask(task.id);
-      } catch (error) {
-        notice.textContent = error.message;
-      } finally {
-        button.disabled = false;
-      }
-    });
-    refreshHistory().catch(error => { byId("notice").textContent = error.message; });
-  </script>
+function showEntry(name) {
+  for (const entry of ["scan", "hash"]) {
+    byId(entry + "-tab").setAttribute("aria-pressed", String(entry === name));
+    byId(entry + "-panel").hidden = entry !== name;
+  }
+}
+
+const hashInput = byId("hash-input");
+const hashFile = byId("hash-file");
+let hashOperation = 0;
+
+function clearHashResults() {
+  ++hashOperation;
+  byId("hash-results").replaceChildren();
+  message("hash-status", "");
+  message("hash-error", "");
+  byId("hash-submit").disabled = false;
+}
+
+async function lookupHash() {
+  clearHashResults();
+  const operation = hashOperation;
+  const digest = hashInput.value.trim().toLowerCase();
+  if (!/^[a-f0-9]{64}$/.test(digest)) {
+    message("hash-error", "请输入 64 位十六进制 SHA-256。");
+    hashInput.focus();
+    return;
+  }
+  hashInput.value = digest;
+  byId("hash-submit").disabled = true;
+  message("hash-status", "正在查询本地检测记录…");
+  try {
+    const data = await json("/api/hashes/" + encodeURIComponent(digest));
+    if (operation !== hashOperation) return;
+    const container = byId("hash-results");
+    if (!data.matches.length) {
+      message("hash-status", "暂无本地记录。可在“文件检测”中上传样本。");
+      return;
+    }
+    message("hash-status", data.truncated ? "显示最近 50 条匹配记录。" : "找到 " + data.matches.length + " 条记录。");
+    for (const match of data.matches) {
+      const row = node("article", null, "hash-match");
+      const meta = node("div");
+      const outcome = match.detected ? (match.partial ? "有命中 · 部分完成" : "有命中")
+        : match.partial || match.detected == null ? "无法判定" : "无命中";
+      meta.append(node("strong", match.sample_id), node("small", outcome + " · " +
+        (states[match.state] || match.state) + " · YARA " + match.yara_hits + " / Sigma " + match.sigma_hits),
+        node("small", match.created + " · " + match.task_id.slice(0, 10), "mono"));
+      row.append(meta, button("查看任务", () => selectTask(match.task_id, true)));
+      container.append(row);
+    }
+  } catch (error) {
+    if (operation !== hashOperation) return;
+    message("hash-status", "");
+    message("hash-error", error.message);
+  } finally {
+    if (operation === hashOperation) byId("hash-submit").disabled = false;
+  }
+}
+
+byId("scan-tab").addEventListener("click", () => showEntry("scan"));
+byId("hash-tab").addEventListener("click", () => showEntry("hash"));
+hashInput.addEventListener("input", () => {
+  hashFile.value = "";
+  clearHashResults();
+});
+byId("hash-form").addEventListener("submit", event => {
+  event.preventDefault();
+  void lookupHash();
+});
+hashFile.addEventListener("change", async () => {
+  const file = hashFile.files[0];
+  if (!file) return;
+  clearHashResults();
+  const operation = hashOperation;
+  hashInput.value = "";
+  byId("hash-submit").disabled = true;
+  message("hash-status", "正在计算文件的 SHA-256…");
+  try {
+    if (!globalThis.crypto?.subtle) throw new Error("请通过本机服务 http://127.0.0.1:8000/ 或 HTTPS 打开页面以计算文件哈希。");
+    const bytes = await file.arrayBuffer();
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    if (operation !== hashOperation) return;
+    hashInput.value = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    await lookupHash();
+  } catch (error) {
+    if (operation !== hashOperation) return;
+    message("hash-status", "");
+    message("hash-error", error.message || "无法计算文件哈希。");
+    byId("hash-submit").disabled = false;
+  }
+});
+
+function submission(fields) {
+  const mode = fields.get("mode");
+  const rule = fields.get("rules");
+  const groups = rule === "both" ? ["custom","public"] : [rule];
+  const label = fields.get("label") || null;
+  const options = {method:"POST"};
+  if (mode === "upload") {
+    const body = new FormData();
+    for (const kind of ["file","log"]) {
+      const file = fields.get(kind);
+      if (file?.name) body.append(kind,file);
+    }
+    if (!body.has("file") && !body.has("log")) throw new Error("请至少选择一个样本文件或行为日志。");
+    if (body.has("log") && !/\.(evtx|json|jsonl)$/i.test(body.get("log").name)) throw new Error("行为日志需使用 EVTX、JSON 或 JSONL。");
+    for (const group of groups) body.append("groups",group);
+    if (label) body.append("label",label);
+    options.body = body;
+  } else {
+    let payload;
+    if (mode === "batch") {
+      try { payload = JSON.parse(fields.get("manifest")); }
+      catch { throw new Error("请填写有效的 JSON 样本清单。"); }
+      if (!payload || !Array.isArray(payload.items) || !payload.items.length) throw new Error("清单需要包含至少一项 items。");
+    } else {
+      payload = {directory:fields.get("directory").trim() || ".",kind:fields.get("kind"),label};
+    }
+    options.headers = {"Content-Type":"application/json"};
+    options.body = JSON.stringify({...payload,groups});
+  }
+  return json("/api/tasks/" + mode, options);
+}
+
+form.addEventListener("change", event => {
+  if (event.target.name !== "mode") return;
+  for (const mode of ["upload","batch","directory"]) byId(mode + "-fields").hidden = mode !== event.target.value;
+  byId("label-field").hidden = event.target.value === "batch";
+  message("submit-error","");
+});
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const submit = byId("submit");
+  if (submit.disabled) return;
+  submit.disabled = true;
+  submit.textContent = "正在提交…";
+  message("submit-error","");
+  try {
+    const task = await submission(new FormData(form));
+    selectTask(task.id, true);
+  } catch (error) {
+    message("submit-error",error.message);
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "提交检测";
+  }
+});
+byId("refresh-history").addEventListener("click", refreshHistory);
+byId("retry").addEventListener("click", () => { if (active) selectTask(active.id); });
+void refreshHistory();
+selectTask(new URLSearchParams(location.search).get("task"));
+</script>
 </body>
 </html>
+
