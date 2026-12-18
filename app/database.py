@@ -31,6 +31,8 @@ class Database:
                     task TEXT NOT NULL, position INTEGER NOT NULL, result TEXT NOT NULL,
                     PRIMARY KEY (task, position)
                 );
+                CREATE INDEX IF NOT EXISTS results_sha256
+                    ON results (lower(json_extract(result, '$.static.sha256')));
                 CREATE TABLE IF NOT EXISTS evaluations (
                     task TEXT PRIMARY KEY, report TEXT NOT NULL,
                     created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -69,6 +71,25 @@ class Database:
     def tasks(self):
         with self.connect() as db:
             rows = db.execute("SELECT id,state,total,completed,created FROM tasks ORDER BY rowid DESC LIMIT 50")
+            return [dict(row) for row in rows]
+
+    def find_sha256(self, digest, limit):
+        with self.connect() as db:
+            rows = db.execute(
+                '''
+                SELECT t.id AS task_id, t.state, t.created,
+                       json_extract(r.result, '$.sample_id') AS sample_id,
+                       json_extract(r.result, '$.detected') AS detected,
+                       json_extract(r.result, '$.partial') AS partial,
+                       json_array_length(r.result, '$.static.hits') AS yara_hits,
+                       COALESCE(json_array_length(r.result, '$.behavior.hits'), 0) AS sigma_hits
+                FROM results AS r JOIN tasks AS t ON t.id = r.task
+                WHERE lower(json_extract(r.result, '$.static.sha256')) = ?
+                ORDER BY t.rowid DESC, r.position ASC
+                LIMIT ?
+                ''',
+                (digest, limit),
+            )
             return [dict(row) for row in rows]
 
     def get(self, task):

@@ -5,14 +5,14 @@ from pathlib import Path
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Path as PathParameter, Request, UploadFile
 from fastapi.responses import FileResponse, Response
 
 from app.config import ROOT, Settings
 from app.core.evaluator import export_csv
 from app.core.task_scheduler import TaskScheduler
 from app.database import Database
-from app.schemas import BatchRequest, DirectoryRequest, Group, LOG_FORMATS, TaskAccepted, TaskDetail, TaskSummary
+from app.schemas import BatchRequest, DirectoryRequest, Group, HashLookup, LOG_FORMATS, TaskAccepted, TaskDetail, TaskSummary
 
 
 def within(root, name):
@@ -136,6 +136,13 @@ def create_app(settings=None):
                 path.unlink()
             folder.rmdir()
             raise
+
+    @api.get("/api/hashes/{sha256}", response_model=HashLookup)
+    def lookup_hash(sha256: Annotated[str, PathParameter(pattern=r"^[A-Fa-f0-9]{64}$")]):
+        digest = sha256.lower()
+        limit = 50
+        matches = db.find_sha256(digest, limit + 1)
+        return {"sha256": digest, "matches": matches[:limit], "truncated": len(matches) > limit}
 
     @api.get("/api/tasks/{task}", response_model=TaskDetail)
     def get(task: str):
