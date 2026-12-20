@@ -1,0 +1,6 @@
+--- 2026-12-20T00:00:00+08:00 from 127.0.0.1:50000 ---
+GET /serve.html HTTP/1.1
+Accept: */*
+User-Agent: ef42c4d7394444a Windows XP 6.11
+Host: practicalmalwareanalysis.com
+Connection: Keep-Alive

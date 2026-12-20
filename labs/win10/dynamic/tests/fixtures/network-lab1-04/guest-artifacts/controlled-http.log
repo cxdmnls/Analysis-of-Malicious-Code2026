@@ -1,0 +1,4 @@
+--- 2026-12-20T00:00:00+08:00 from 127.0.0.1:50003 ---
+GET /updater.exe HTTP/1.1
+Host: www.practicalmalwareanalysis.com
+User-Agent: test-only
