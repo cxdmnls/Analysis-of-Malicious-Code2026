@@ -1,0 +1,1 @@
+{"source": "synthetic", "fixture_id": "lab01-04-positive", "logsource": {"product": "windows", "category": "process_creation"}, "ProcessName": "Lab01-04.exe", "Image": "C:\\LabFixture\\wupdmgr.exe", "Result": "SUCCESS"}

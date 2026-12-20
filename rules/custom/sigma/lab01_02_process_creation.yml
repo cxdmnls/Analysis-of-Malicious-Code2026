@@ -1,0 +1,12 @@
+﻿title: Lab01-02 Process Creation
+id: 7b64c8de-7f7a-4d2a-9c8c-4b6bb8d1a102
+status: experimental
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\Lab01-02.exe'
+    Result: SUCCESS
+  condition: selection
+level: medium

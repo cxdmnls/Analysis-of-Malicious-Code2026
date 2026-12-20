@@ -1,0 +1,14 @@
+﻿title: Lab01-03 Cryptography RNG Seed Registry Write
+id: 2c8e0f94-17a8-4c7a-8e3e-5c3a0b8f2f51
+status: experimental
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    ProcessName: Lab01-03.exe
+    Operation: RegSetValue
+    Result: SUCCESS
+    TargetObject|endswith: '\Microsoft\Cryptography\RNG\Seed'
+  condition: selection
+level: medium

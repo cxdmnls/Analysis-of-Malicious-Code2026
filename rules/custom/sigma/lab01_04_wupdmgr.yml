@@ -1,0 +1,13 @@
+﻿title: Lab01-04 Creates Wupdmgr Process
+id: 7b64c8de-7f7a-4d2a-9c8c-4b6bb8d1a104
+status: experimental
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    ProcessName: Lab01-04.exe
+    Image|endswith: '\wupdmgr.exe'
+    Result: SUCCESS
+  condition: selection
+level: medium

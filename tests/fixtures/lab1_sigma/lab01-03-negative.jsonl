@@ -1,0 +1,1 @@
+{"source": "synthetic", "fixture_id": "lab01-03-negative", "logsource": {"product": "windows", "category": "registry_set"}, "ProcessName": "Lab01-03.exe", "Operation": "RegSetValue", "Result": "ACCESS DENIED", "TargetObject": "HKLM\\SOFTWARE\\Microsoft\\Cryptography\\RNG\\Seed"}

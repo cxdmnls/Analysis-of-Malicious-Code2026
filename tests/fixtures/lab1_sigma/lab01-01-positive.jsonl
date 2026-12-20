@@ -1,0 +1,1 @@
+{"source": "synthetic", "fixture_id": "lab01-01-positive", "logsource": {"product": "windows", "category": "process_creation"}, "Image": "C:\\LabFixture\\Lab01-01.exe", "Result": "SUCCESS"}

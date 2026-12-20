@@ -1,0 +1,90 @@
+{
+  "id": "3f67835e013046de98dc65974cb510a7",
+  "state": "completed",
+  "total": 1,
+  "completed": 1,
+  "rules": {
+    "custom.sigma": {
+      "loaded": 9,
+      "files": [
+        {
+          "path": "custom/sigma/lab01_01_process_creation.yml",
+          "sha256": "b31475bfc463956eecfc462386f9eb16fc4ff96c8eccf5cdf6b292050f892c95"
+        },
+        {
+          "path": "custom/sigma/lab01_02_process_creation.yml",
+          "sha256": "b1193bfa3c766ecce1e473fc78cbed6752a35bf775a71ca0f083fced32912fe7"
+        },
+        {
+          "path": "custom/sigma/lab01_03_rng_seed.yml",
+          "sha256": "33a90d8d6d16895e9d19b43096de92e174d1cf8ef6de4e0bd0eef0c854b8223a"
+        },
+        {
+          "path": "custom/sigma/lab01_04_wupdmgr.yml",
+          "sha256": "5882bc0c9c38b44895d3c4f2d25651cf93da53d40426d2017410911ea32f604d"
+        },
+        {
+          "path": "custom/sigma/lab11_01_winlogon_ginadll.yml",
+          "sha256": "d4580cb3a750c9949d516c169fbd5f7291a3ea8b3a9b9cb2b399e06ac65d0e0a"
+        },
+        {
+          "path": "custom/sigma/lab11_02_appinit_dlls.yml",
+          "sha256": "70a6b49ba04346f085d63fb5d1d912389413816bd5bb37f4f9de7f60a91e56df"
+        },
+        {
+          "path": "custom/sigma/lab11_03_indexing_service_request.yml",
+          "sha256": "b69c1bfe2c067ada3812f684f33c343c4e9e40cee84dc58a15e676fb977c0514"
+        },
+        {
+          "path": "custom/sigma/powershell_encoded.yml",
+          "sha256": "5e15c4cc3bbf35a955b72de98d581b76435bd4944c9579bbd8bcd94a81c6d8ce"
+        },
+        {
+          "path": "custom/sigma/registry_run.yml",
+          "sha256": "679059ddaf826d3aded3409b97443b28ccf7527697279f3c9b2f22f3804691d2"
+        }
+      ],
+      "errors": {}
+    }
+  },
+  "error": null,
+  "created": "2026-12-20 14:16:28",
+  "groups": [
+    "custom"
+  ],
+  "results": [
+    {
+      "sample_id": "lab01-02-negative.jsonl",
+      "label": null,
+      "detected": false,
+      "static": null,
+      "behavior": {
+        "events": 1,
+        "hits": [],
+        "applicable_groups": [
+          "custom"
+        ],
+        "query_errors": {}
+      },
+      "errors": {},
+      "partial": false
+    }
+  ],
+  "metrics": {
+    "tp": 0,
+    "fp": 0,
+    "tn": 0,
+    "fn": 0,
+    "accuracy": null,
+    "recall": null,
+    "tpr": null,
+    "fpr": null,
+    "precision": null,
+    "f1": null,
+    "total": 1,
+    "scored": 0,
+    "exclusions": {
+      "unlabeled": 1
+    }
+  }
+}
