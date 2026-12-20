@@ -1,0 +1,1 @@
+{"source":"synthetic","fixture_id":"lab11-01-failed-write","logsource":{"product":"windows","category":"registry_set"},"Operation":"RegSetValue","Result":"ACCESS DENIED","ProcessName":"lab-fixture.exe","TargetObject":"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\GinaDLL","Details":"Type: REG_SZ, Data: fixture-gina.dll"}

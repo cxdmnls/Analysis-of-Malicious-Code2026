@@ -1,0 +1,1 @@
+{"source":"synthetic","fixture_id":"lab11-02-negative","logsource":{"product":"windows","category":"registry_set"},"Operation":"RegSetValue","Result":"SUCCESS","ProcessName":"rundll32.exe","TargetObject":"HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\AppInit_DLLs","Details":"Type: REG_SZ, Data: fixture-other.dll"}

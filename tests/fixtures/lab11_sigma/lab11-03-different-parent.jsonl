@@ -1,0 +1,1 @@
+{"source":"synthetic","fixture_id":"lab11-03-different-parent","logsource":{"product":"windows","category":"process_creation"},"Operation":"Process Create","Result":"SUCCESS","ProcessName":"lab-fixture.exe","Image":"C:\\WINDOWS\\system32\\cmd.exe","CommandLine":"C:\\WINDOWS\\system32\\cmd.exe /c net start cisvc"}

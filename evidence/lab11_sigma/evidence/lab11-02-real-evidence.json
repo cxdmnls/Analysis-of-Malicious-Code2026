@@ -1,0 +1,51 @@
+{
+  "input_file": "lab11-02-real.jsonl",
+  "status": "hit",
+  "events_scanned": 1,
+  "applicable_groups": [
+    "custom"
+  ],
+  "rule_load_errors": {},
+  "query_errors": {},
+  "hits": [
+    {
+      "rule_id": "88691407-e358-4228-a86c-1e3693999010",
+      "rule_title": "Lab 11-2 AppInit DLLs Write With Spoolvxx32",
+      "rule_file": "custom/sigma/lab11_02_appinit_dlls.yml",
+      "event_index": 0,
+      "event_source": "procmon_csv",
+      "source_file": "lab11-02.CSV",
+      "source_line": 2,
+      "source_reference": null,
+      "fields": {
+        "TimeOfDay": "23:39:18.8909505",
+        "ProcessName": "rundll32.exe",
+        "PID": "1188",
+        "Operation": "RegSetValue",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\AppInit_DLLs",
+        "TargetObject": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\AppInit_DLLs",
+        "Details": "Type: REG_SZ, Length: 30, Data: spoolvxx32.dll",
+        "Detail": "Type: REG_SZ, Length: 30, Data: spoolvxx32.dll",
+        "Result": "SUCCESS"
+      },
+      "event": {
+        "logsource": {
+          "product": "windows",
+          "category": "registry_set"
+        },
+        "source": "procmon_csv",
+        "SourceFile": "lab11-02.CSV",
+        "SourceLine": 2,
+        "TimeOfDay": "23:39:18.8909505",
+        "ProcessName": "rundll32.exe",
+        "PID": "1188",
+        "Operation": "RegSetValue",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\AppInit_DLLs",
+        "Result": "SUCCESS",
+        "Detail": "Type: REG_SZ, Length: 30, Data: spoolvxx32.dll",
+        "TargetObject": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Windows\\AppInit_DLLs",
+        "Details": "Type: REG_SZ, Length: 30, Data: spoolvxx32.dll"
+      }
+    }
+  ]
+}

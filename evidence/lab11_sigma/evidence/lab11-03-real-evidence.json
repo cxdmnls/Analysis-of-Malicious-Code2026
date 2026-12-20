@@ -1,0 +1,51 @@
+{
+  "input_file": "lab11-03-real.jsonl",
+  "status": "hit",
+  "events_scanned": 1,
+  "applicable_groups": [
+    "custom"
+  ],
+  "rule_load_errors": {},
+  "query_errors": {},
+  "hits": [
+    {
+      "rule_id": "4c08de3e-960d-4d7c-874b-84e09d96468e",
+      "rule_title": "Lab 11-3 Command Process Requesting Indexing Service Start",
+      "rule_file": "custom/sigma/lab11_03_indexing_service_request.yml",
+      "event_index": 0,
+      "event_source": "procmon_csv",
+      "source_file": "lab11-03.CSV",
+      "source_line": 2,
+      "source_reference": null,
+      "fields": {
+        "TimeOfDay": "23:45:43.2803753",
+        "ProcessName": "Lab11-03.exe",
+        "PID": "1832",
+        "Operation": "Process Create",
+        "Path": "C:\\WINDOWS\\system32\\cmd.exe",
+        "Image": "C:\\WINDOWS\\system32\\cmd.exe",
+        "CommandLine": "C:\\WINDOWS\\system32\\cmd.exe /c net start cisvc",
+        "Detail": "PID: 472, Command line: C:\\WINDOWS\\system32\\cmd.exe /c net start cisvc",
+        "Result": "SUCCESS"
+      },
+      "event": {
+        "logsource": {
+          "product": "windows",
+          "category": "process_creation"
+        },
+        "source": "procmon_csv",
+        "SourceFile": "lab11-03.CSV",
+        "SourceLine": 2,
+        "TimeOfDay": "23:45:43.2803753",
+        "ProcessName": "Lab11-03.exe",
+        "PID": "1832",
+        "Operation": "Process Create",
+        "Path": "C:\\WINDOWS\\system32\\cmd.exe",
+        "Result": "SUCCESS",
+        "Detail": "PID: 472, Command line: C:\\WINDOWS\\system32\\cmd.exe /c net start cisvc",
+        "Image": "C:\\WINDOWS\\system32\\cmd.exe",
+        "CommandLine": "C:\\WINDOWS\\system32\\cmd.exe /c net start cisvc"
+      }
+    }
+  ]
+}

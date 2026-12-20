@@ -1,0 +1,18 @@
+title: Lab 11-3 Command Process Requesting Indexing Service Start
+id: 4c08de3e-960d-4d7c-874b-84e09d96468e
+status: experimental
+description: Detects the successful creation of the command process by Lab11-03.exe as seen in the course Procmon reference. It identifies a request to start the service.
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Operation: Process Create
+    Result: SUCCESS
+    ProcessName: Lab11-03.exe
+    Image|endswith: '\cmd.exe'
+    CommandLine|endswith: ' /c net start cisvc'
+  condition: selection
+falsepositives:
+  - Authorized analysis of the course sample in a lab
+level: medium

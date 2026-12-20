@@ -1,0 +1,20 @@
+title: Lab 11-2 AppInit DLLs Write With Spoolvxx32
+id: 88691407-e358-4228-a86c-1e3693999010
+status: experimental
+description: Detects a successful Procmon AppInit_DLLs write whose value data includes the Lab 11-2 DLL.
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    Operation: RegSetValue
+    Result: SUCCESS
+    TargetObject|endswith: '\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\AppInit_DLLs'
+    Details|contains: 'spoolvxx32.dll'
+  condition: selection
+falsepositives:
+  - An authorized lab test using the same DLL name
+tags:
+  - attack.persistence
+  - attack.t1546.010
+level: high

@@ -1,0 +1,1 @@
+{"source":"synthetic","fixture_id":"lab11-01-negative","logsource":{"product":"windows","category":"registry_set"},"Operation":"RegSetValue","Result":"SUCCESS","ProcessName":"lab-fixture.exe","TargetObject":"HKCU\\Software\\Example\\Options\\Theme","Details":"Type: REG_SZ, Data: fixture-gina.dll"}

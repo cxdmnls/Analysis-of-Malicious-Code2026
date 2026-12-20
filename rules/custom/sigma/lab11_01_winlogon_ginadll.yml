@@ -1,0 +1,19 @@
+title: Lab 11-1 Winlogon GinaDLL Value Set
+id: 81a865a3-5f46-4a8a-89e1-399309d710ba
+status: experimental
+description: Detects a successful Procmon registry write to the Windows XP Winlogon GinaDLL value.
+logsource:
+  category: registry_set
+  product: windows
+detection:
+  selection:
+    Operation: RegSetValue
+    Result: SUCCESS
+    TargetObject|endswith: '\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\GinaDLL'
+  condition: selection
+falsepositives:
+  - Authorized installation of an alternate GINA on Windows XP
+tags:
+  - attack.persistence
+  - attack.t1547.002
+level: high

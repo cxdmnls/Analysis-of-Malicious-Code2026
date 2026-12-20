@@ -1,0 +1,51 @@
+{
+  "input_file": "lab11-01-real.jsonl",
+  "status": "hit",
+  "events_scanned": 1,
+  "applicable_groups": [
+    "custom"
+  ],
+  "rule_load_errors": {},
+  "query_errors": {},
+  "hits": [
+    {
+      "rule_id": "81a865a3-5f46-4a8a-89e1-399309d710ba",
+      "rule_title": "Lab 11-1 Winlogon GinaDLL Value Set",
+      "rule_file": "custom/sigma/lab11_01_winlogon_ginadll.yml",
+      "event_index": 0,
+      "event_source": "procmon_csv",
+      "source_file": "lab11-01.CSV",
+      "source_line": 2,
+      "source_reference": null,
+      "fields": {
+        "TimeOfDay": "23:07:33.1037369",
+        "ProcessName": "Lab11-01.exe",
+        "PID": "1596",
+        "Operation": "RegSetValue",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\GinaDLL",
+        "TargetObject": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\GinaDLL",
+        "Details": "Type: REG_SZ, Length: 520, Data: C:\\Lab\\CourseFiles\\Practical Malware Analysis Labs\\BinaryCollection\\Chapter_11L\\msgina32.dll",
+        "Detail": "Type: REG_SZ, Length: 520, Data: C:\\Lab\\CourseFiles\\Practical Malware Analysis Labs\\BinaryCollection\\Chapter_11L\\msgina32.dll",
+        "Result": "SUCCESS"
+      },
+      "event": {
+        "logsource": {
+          "product": "windows",
+          "category": "registry_set"
+        },
+        "source": "procmon_csv",
+        "SourceFile": "lab11-01.CSV",
+        "SourceLine": 2,
+        "TimeOfDay": "23:07:33.1037369",
+        "ProcessName": "Lab11-01.exe",
+        "PID": "1596",
+        "Operation": "RegSetValue",
+        "Path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\GinaDLL",
+        "Result": "SUCCESS",
+        "Detail": "Type: REG_SZ, Length: 520, Data: C:\\Lab\\CourseFiles\\Practical Malware Analysis Labs\\BinaryCollection\\Chapter_11L\\msgina32.dll",
+        "TargetObject": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\GinaDLL",
+        "Details": "Type: REG_SZ, Length: 520, Data: C:\\Lab\\CourseFiles\\Practical Malware Analysis Labs\\BinaryCollection\\Chapter_11L\\msgina32.dll"
+      }
+    }
+  ]
+}
