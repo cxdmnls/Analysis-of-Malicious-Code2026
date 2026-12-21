@@ -22,6 +22,10 @@ def sync():
     for name, url, revision, paths in SOURCES:
         target = ROOT / name
         target.parent.mkdir(parents=True, exist_ok=True)
+        if target.exists() and not (target / ".git").is_dir():
+            if any(target.rglob("*")):
+                print(f"{name}: bundled snapshot already present ({revision})")
+                continue
         if target.exists():
             if not (target / ".git").is_dir() or git(target, "remote", "get-url", "origin") != url:
                 raise SystemExit(f"Unexpected public rules checkout: {target}")

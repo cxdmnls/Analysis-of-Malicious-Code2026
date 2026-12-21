@@ -1,0 +1,17 @@
+{
+  "yara-rules": {
+    "repository": "https://github.com/Yara-Rules/rules",
+    "revision": "0f93570194a80d2f2032869055808b0ddcdfb360",
+    "included": "malware/",
+    "license": "GPL-2.0-or-later"
+  },
+  "sigmahq": {
+    "repository": "https://github.com/SigmaHQ/sigma",
+    "revision": "635f1c3ae68b35600caa2868b03edf44345e2ffb",
+    "included": [
+      "rules/windows/process_creation/",
+      "rules/windows/registry/registry_set/"
+    ],
+    "license": "Detection Rule License 1.1"
+  }
+}

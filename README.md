@@ -44,3 +44,8 @@ Copy-Item .env.example .env
 ```
 
 报告导出到 `data/reports/`。样本清单、输入格式和指标口径见 [用户手册](docs/USER_MANUAL.md)。课程覆盖率和误报率应使用课程样本、额外真实样本、公开库批次及良性样本分批实测。提交材料包括含分工、软件设计、关键技术及实测结果的技术报告，用户手册、完整代码及所有自编规则。
+
+
+## Bundled public rules
+
+This repository includes fixed snapshots of the public YARA and Sigma rule sources under `rules/public/`. See `rules/public/VERSIONS.json` for revisions and licenses. A fresh clone can scan immediately without downloading another rules repository.
