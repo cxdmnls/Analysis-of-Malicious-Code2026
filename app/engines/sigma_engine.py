@@ -15,11 +15,24 @@ from app.schemas import BehaviorHit
 
 WINDOWS_CATEGORIES = {
     "process_creation": {"1", "4688"},
+    "file_access": {"11", "4663"},
+    "process_access": {"10"},
+    "process_tampering": {"25"},
     "registry_set": {"13", "4657"},
+    "registry_event": {"12", "14", "4656", "4657"},
+    "network_connection": {"3"},
+    "dns_query": {"22"},
 }
 WINDOWS_IDS = {
     "1": ("sysmon", "microsoft-windows-sysmon/operational"),
+    "3": ("sysmon", "microsoft-windows-sysmon/operational"),
+    "10": ("sysmon", "microsoft-windows-sysmon/operational"),
+    "11": ("sysmon", "microsoft-windows-sysmon/operational"),
+    "12": ("sysmon", "microsoft-windows-sysmon/operational"),
     "13": ("sysmon", "microsoft-windows-sysmon/operational"),
+    "14": ("sysmon", "microsoft-windows-sysmon/operational"),
+    "25": ("sysmon", "microsoft-windows-sysmon/operational"),
+    "22": ("sysmon", "microsoft-windows-sysmon/operational"),
     "4688": ("security", "security"),
     "4657": ("security", "security"),
 }

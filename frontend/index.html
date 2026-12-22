@@ -345,7 +345,7 @@ function yaraResult(scan) {
   const pane = node("div", null, "track");
   const hits = scan.hits || [];
   pane.append(node("h3", "YARA 静态检测 · " + hits.length + " 条命中"),
-    pairs([["SHA-256", scan.sha256], ["MD5", scan.md5]]));
+    pairs([["SHA-256", scan.sha256], ["MD5", scan.md5], ["????", scan.file_type?.name || "unknown"], ["????", `${scan.score ?? 0} / 100 ? ${scan.verdict || "unknown"}`]]));
   if (scan.pe) {
     const sections = scan.pe.sections || [];
     const imports = scan.pe.suspicious_imports || [];
@@ -394,6 +394,8 @@ function resultCard(row, index) {
   const label = node("span");
   label.append(node("span", row.sample_id), status(row.partial || row.detected === null ? "partial" : row.detected ? "hit" : "completed", outcome));
   return detail(label, body => {
+    body.append(node("small", `?? ${row.verdict || "clean"} ? ?? ${row.score ?? 0} ? ${row.detection_mode || "static_only"}`));
+    if (row.score_signals?.length) body.append(table(["????", "??"], row.score_signals.map(item => [item.name, item.points])));
     body.append(node("small", "真实标签 · " + (labelNames[row.label] || "未标注")));
     for (const [key, error] of Object.entries(row.errors || {})) {
       const channel = {file:"YARA",log:"Sigma"}[key] || key;
@@ -414,6 +416,13 @@ function metricPanel(metrics) {
     }
     for (const [key, value] of Object.entries(metrics.exclusions || {})) values.push(["未计分 · " + (exclusionNames[key] || key), value]);
     body.append(table(["指标","数值"], values));
+    const byType = Object.entries(metrics.by_file_type || {}).map(([name, item]) => [name, `${item.detected}/${item.total}`, item.detection_rate == null ? "?" : (item.detection_rate * 100).toFixed(2) + "%"]);
+    if (byType.length) body.append(table(["????", "??/??", "???"], byType));
+    const groups = metrics.rule_groups || {};
+    body.append(table(["?????", "??"], [["??????", groups.custom_hits || 0], ["??????", groups.public_hits || 0], ["???????", groups.custom_only_samples || 0], ["???????", groups.public_only_samples || 0], ["???????", groups.both_samples || 0]]));
+    if (metrics.misses?.length) body.append(raw("????", metrics.misses));
+    if (metrics.errors?.length) body.append(raw("????", metrics.errors));
+    if (metrics.rule_compile_errors?.length) body.append(raw("??????", metrics.rule_compile_errors));
   });
 }
 

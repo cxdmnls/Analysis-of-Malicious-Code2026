@@ -49,3 +49,12 @@ Copy-Item .env.example .env
 ## Bundled public rules
 
 This repository includes fixed snapshots of the public YARA and Sigma rule sources under `rules/public/`. See `rules/public/VERSIONS.json` for revisions and licenses. A fresh clone can scan immediately without downloading another rules repository.
+
+
+## Detection coverage update
+
+Current scans identify file types from content signatures and structure, including extensionless PE, PDF, ZIP/OOXML, OLE, ELF, Mach-O, HTML/XML, PowerShell, batch, VBScript, JavaScript, and text inputs. YARA rules are loaded from `rules/custom/yara/` and the bundled `malware/`, `maldocs/`, and `webshells/` snapshots. Sigma rules include Windows process creation/access/tampering, file access, registry, network, and DNS categories.
+
+The result includes a score from 0 to 100 with the contributing signals. A score below 25 is clean, 25 through 69 is suspicious, and 70 or higher is malicious. A YARA match alone currently produces a suspicious result. A paired log contributes behavior evidence only when an actual log file is supplied. Without a log, the result states `static_only`.
+
+The pinned public snapshots currently compile as 435 YARA source files and convert as 1,718 Sigma files in the project environment. The `MALW_AZORULT.yar` compatibility adaptation is applied in memory during loading, so the upstream file stays intact. The 100 sample Malware2025_2 baseline is not included in this repository, so these changes have not been measured against that dataset. Run the smoke test with `python -m unittest discover -s tests -p smoke_test.py` after installing `requirements.txt`.

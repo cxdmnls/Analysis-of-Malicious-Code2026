@@ -65,6 +65,10 @@ class SampleResult(BaseModel):
     behavior: dict[str, Any] | None
     errors: dict[str, str]
     partial: bool
+    verdict: Literal["clean", "suspicious", "malicious"] = "clean"
+    score: int = 0
+    detection_mode: Literal["static_only", "dynamic_only", "static_dynamic"] = "static_only"
+    score_signals: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class Metrics(BaseModel):
@@ -78,6 +82,12 @@ class Metrics(BaseModel):
     fpr: float | None
     precision: float | None
     f1: float | None
+    fnr: float | None = None
+    by_file_type: dict[str, dict[str, Any]] = Field(default_factory=dict)
+    rule_groups: dict[str, Any] = Field(default_factory=dict)
+    misses: list[dict[str, Any]] = Field(default_factory=list)
+    errors: list[dict[str, Any]] = Field(default_factory=list)
+    rule_compile_errors: list[dict[str, Any]] = Field(default_factory=list)
     total: int
     scored: int
     exclusions: dict[str, int]

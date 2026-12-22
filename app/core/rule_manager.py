@@ -16,8 +16,12 @@ from sigma.rule import SigmaRule
 from app.engines.yara_engine import EXTERNALS
 
 PUBLIC_PATHS = {
-    "yara": ("yara-rules/malware",),
-    "sigma": ("sigmahq/rules/windows/process_creation", "sigmahq/rules/windows/registry/registry_set"),
+    "yara": ("yara-rules/malware", "yara-rules/maldocs", "yara-rules/webshells"),
+    "sigma": ("sigmahq/rules/windows/process_creation", "sigmahq/rules/windows/process_access",
+              "sigmahq/rules/windows/process_tampering", "sigmahq/rules/windows/file",
+              "sigmahq/rules/windows/registry/registry_set",
+              "sigmahq/rules/windows/registry/registry_event", "sigmahq/rules/windows/network_connection",
+              "sigmahq/rules/windows/dns_query"),
 }
 SUFFIXES = {"yara": {".yar", ".yara"}, "sigma": {".yml", ".yaml"}}
 
@@ -92,6 +96,12 @@ class RuleManager:
                             digest = sha256(raw).hexdigest()
                             file_record = {"path": source.name, "sha256": digest}
                             if kind == "yara":
+                                if source.path.name == "MALW_AZORULT.yar":
+                                    # Upstream's optional cuckoo module is unavailable in yara-python.
+                                    # Keep the signature's string and constant branch portable.
+                                    raw = raw.replace(b'import "cuckoo"', b'')
+                                    raw = re.sub(rb'(?m)^(\s*condition:\s*).+$',
+                                                 rb'\1$mz at 0 and all of ($string*) and ($constant1 or $constant2)', raw)
                                 if group == "public" and source.path.name != "000_common_rules.yar":
                                     if re.search(rb"\b(?:is__elf|is__Mirai_gen7)\b", raw):
                                         common = source.path.parent / "000_common_rules.yar"

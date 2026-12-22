@@ -2,15 +2,21 @@
   "yara-rules": {
     "repository": "https://github.com/Yara-Rules/rules",
     "revision": "0f93570194a80d2f2032869055808b0ddcdfb360",
-    "included": "malware/",
+    "included": ["malware/", "maldocs/", "webshells/"],
     "license": "GPL-2.0-or-later"
   },
   "sigmahq": {
     "repository": "https://github.com/SigmaHQ/sigma",
-    "revision": "635f1c3ae68b35600caa2868b03edf44345e2ffb",
+    "revision": "f76bd016a2a63de3c87ac88324b4a875ae137435",
     "included": [
       "rules/windows/process_creation/",
-      "rules/windows/registry/registry_set/"
+      "rules/windows/process_access/",
+      "rules/windows/process_tampering/",
+      "rules/windows/file/",
+      "rules/windows/registry/registry_set/",
+      "rules/windows/registry/registry_event/",
+      "rules/windows/network_connection/",
+      "rules/windows/dns_query/"
     ],
     "license": "Detection Rule License 1.1"
   }

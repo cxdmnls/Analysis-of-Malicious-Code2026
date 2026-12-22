@@ -42,7 +42,7 @@ class TaskScheduler:
                 result = self.scan(item, groups, engines, report)
                 self.db.record(task, index, result)
                 results.append(result)
-            self.db.finish(task, "completed", report=evaluate(results))
+            self.db.finish(task, "completed", report=evaluate(results, report))
         except Exception as error:
             self.db.finish(task, "failed", str(error))
 
@@ -68,8 +68,19 @@ class TaskScheduler:
                         errors[key] = "Sigma query failures or no applicable rule in a selected group"
             except Exception as error:
                 errors[key] = str(error)
-        positive = any(result["hits"] for result in results.values())
-        detected = True if positive else None if errors else False
+        file_result = results.get("file")
+        behavior_result = results.get("log")
+        score = file_result["score"] if file_result else 0
+        behavior_hits = len(behavior_result["hits"]) if behavior_result else 0
+        if behavior_hits:
+            score = min(100, score + min(45, behavior_hits * 45))
+        verdict = "malicious" if score >= 70 else "suspicious" if score >= 25 else "clean"
+        detected = None if errors and verdict == "clean" else verdict != "clean"
         return SampleResult(sample_id=item["sample_id"], label=item.get("label"),
                             detected=detected, static=results.get("file"), behavior=results.get("log"),
-                            errors=errors, partial=bool(errors)).model_dump()
+                            errors=errors, partial=bool(errors), verdict=verdict, score=score,
+                            detection_mode="static_dynamic" if file_result and behavior_result else
+                            "static_only" if file_result else "dynamic_only",
+                            score_signals=(file_result.get("score_signals", []) if file_result else []) +
+                            ([{"name": "Sigma 行为规则命中", "points": score - (file_result["score"] if file_result else 0)}]
+                             if behavior_hits else [])).model_dump()

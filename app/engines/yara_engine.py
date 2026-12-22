@@ -7,6 +7,7 @@ import pefile
 import yara
 
 from app.schemas import StaticHit
+from app.engines.file_type import identify_file
 
 EXTERNALS = dict.fromkeys(("filename", "filepath", "extension", "filetype", "md5", "owner"), "")
 SUSPICIOUS_IMPORTS = {
@@ -47,10 +48,11 @@ class YaraStaticEngine:
         if len(data) > max_bytes:
             raise ValueError("File exceeds MAX_INPUT_MB")
         digest = md5(data, usedforsecurity=False).hexdigest()
-        features = pe_features(data) if data.startswith(b"MZ") else None
+        file_type = identify_file(data, name)
+        features = pe_features(data) if file_type.name == "PE executable" else None
         externals = dict(EXTERNALS, filename=Path(name).name, filepath=name,
                          extension=Path(name).suffix.lower(), owner="dummy",
-                         filetype="EXE" if features is not None else "UNKNOWN", md5=digest)
+                         filetype=file_type.name, md5=digest)
         hits = []
         for source, compiled in self.rules:
             for hit in compiled.match(data=data, externals=externals, timeout=5):
@@ -64,4 +66,25 @@ class YaraStaticEngine:
                                         "context_hex": data[start:end].hex(" ")})
                 hits.append(StaticHit(rule=hit.rule, group=source.group, source=source.name,
                                       tags=hit.tags, meta=hit.meta, strings=strings).model_dump())
-        return {"sha256": sha256(data).hexdigest(), "md5": digest, "pe": features, "hits": hits}
+        groups = {source.group for source, _ in self.rules}
+        custom_hits = sum(hit["group"] == "custom" for hit in hits)
+        public_hits = sum(hit["group"] == "public" for hit in hits)
+        score = (55 if custom_hits else 0) + (45 if public_hits else 0)
+        signals = []
+        if custom_hits:
+            signals.append({"name": f"自编 YARA 规则命中（{custom_hits} 条）", "points": 55})
+        if public_hits:
+            signals.append({"name": f"公开 YARA 规则命中（{public_hits} 条）", "points": 45})
+        if features:
+            entropies = [section["entropy"] for section in features["sections"]]
+            high_entropy = sum(value >= 7.2 for value in entropies)
+            if high_entropy >= 2:
+                score = min(100, score + 15)
+                signals.append({"name": "多个 PE 节区熵值偏高", "points": 15})
+            if len(features["suspicious_imports"]) >= 2:
+                score = min(100, score + 15)
+                signals.append({"name": "多个进程注入相关导入", "points": 15})
+        verdict = "malicious" if score >= 70 else "suspicious" if score >= 25 else "clean"
+        return {"sha256": sha256(data).hexdigest(), "md5": digest, "file_type": file_type.as_dict(),
+                "pe": features, "hits": hits, "score": score, "verdict": verdict,
+                "score_signals": signals, "rule_groups_loaded": sorted(groups)}

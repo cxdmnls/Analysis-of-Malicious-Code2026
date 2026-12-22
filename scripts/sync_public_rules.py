@@ -7,9 +7,11 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1] / "rules" / "public"
 SOURCES = (
     ("yara/yara-rules", "https://github.com/Yara-Rules/rules.git", "0f93570194a80d2f2032869055808b0ddcdfb360",
-     ("malware",)),
-    ("sigma/sigmahq", "https://github.com/SigmaHQ/sigma.git", "635f1c3ae68b35600caa2868b03edf44345e2ffb",
-     ("rules/windows/process_creation", "rules/windows/registry/registry_set")),
+     ("malware", "maldocs", "webshells")),
+    ("sigma/sigmahq", "https://github.com/SigmaHQ/sigma.git", "f76bd016a2a63de3c87ac88324b4a875ae137435",
+     ("rules/windows/process_creation", "rules/windows/process_access", "rules/windows/process_tampering",
+      "rules/windows/file", "rules/windows/registry/registry_set",
+      "rules/windows/registry/registry_event", "rules/windows/network_connection", "rules/windows/dns_query")),
 )
 
 
